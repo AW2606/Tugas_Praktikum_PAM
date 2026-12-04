@@ -26,6 +26,7 @@ import id.ac.itera.laporkampus.model.belumSelesaiTerbaru
 import id.ac.itera.laporkampus.ui.BarisLokasi
 import id.ac.itera.laporkampus.ui.DaftarPakaiColumn
 import id.ac.itera.laporkampus.ui.DaftarPakaiLazyColumn
+import id.ac.itera.laporkampus.ui.FormLaporanVariabelBiasa
 import id.ac.itera.laporkampus.ui.FotoLaporan
 import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
 import id.ac.itera.laporkampus.ui.KartuLaporan
@@ -38,7 +39,7 @@ import id.ac.itera.laporkampus.ui.contoh200
 import id.ac.itera.laporkampus.ui.jumlahKartuDigambar
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel")
 
 @Composable
 @Preview
@@ -57,6 +58,7 @@ fun App() {
                 "Kartu" -> LayarKartu()
                 "Daftar" -> LayarDaftar(belumSelesaiTerbaru(contoh))
                 "200" -> Layar200()
+                "Variabel" -> FormLaporanVariabelBiasa()
             }
         }
     }
