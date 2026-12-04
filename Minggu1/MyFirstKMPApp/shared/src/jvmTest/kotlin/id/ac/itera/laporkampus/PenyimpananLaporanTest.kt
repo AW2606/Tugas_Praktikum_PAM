@@ -9,7 +9,7 @@ class PenyimpananLaporanTest {
     @Test
     fun tambahMenaikkanJumlahDaftar() {
         val sebelum = PenyimpananLaporan.daftar.value
-        PenyimpananLaporan.tambah("Lampu kedip", "Labtek 2")
+        val idBaru = PenyimpananLaporan.tambah("Lampu kedip", "Labtek 2")
         val sesudah = PenyimpananLaporan.daftar.value
 
         assertEquals(sebelum.size + 1, sesudah.size)
@@ -17,5 +17,6 @@ class PenyimpananLaporanTest {
         assertEquals("Lampu kedip", baru.judul)
         assertEquals("Labtek 2", baru.lokasi)
         assertEquals(sebelum.maxOf { it.id } + 1, baru.id)
+        assertEquals(baru.id, idBaru, "tambah() mengembalikan id laporan baru")
     }
 }

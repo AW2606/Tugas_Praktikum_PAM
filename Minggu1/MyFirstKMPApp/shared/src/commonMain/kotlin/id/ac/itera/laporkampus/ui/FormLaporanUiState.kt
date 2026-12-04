@@ -7,6 +7,8 @@ data class FormLaporanUiState(
     val prioritas: Int = 3,
     val sedangMengirim: Boolean = false,
     val pesan: String? = null,
+    /** Id laporan yang baru saja tersimpan, supaya layar bisa langsung membuka detailnya. */
+    val idTerakhir: Int? = null,
 ) {
     /** Galat hanya muncul setelah pengguna mulai mengetik, bukan saat kolom masih kosong. */
     val galatJudul: String?

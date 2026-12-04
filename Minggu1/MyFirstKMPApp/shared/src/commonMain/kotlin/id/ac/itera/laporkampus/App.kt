@@ -89,7 +89,15 @@ private fun NavigasiUtama(modifier: Modifier = Modifier) {
                 bukaLatihan = { nav.navigate(RuteLatihan) },
             )
         }
-        composable<RuteForm> { FormLaporanScreen() }
+        composable<RuteForm> {
+            FormLaporanScreen(selesai = { idBaru ->
+                // Buang Form dari tumpukan: Beranda -> Detail, jadi Kembali dari Detail ke Beranda.
+                nav.navigate(RuteDetail(idBaru)) {
+                    popUpTo<RuteBeranda>()
+                    launchSingleTop = true
+                }
+            })
+        }
         composable<RuteDetail> {
             val id = it.toRoute<RuteDetail>().id
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -129,7 +137,7 @@ fun LayarLatihan() {
             "TigaGaya" -> TigaGayaState()
             "Form" -> FormLaporan()
             "Kesalahan" -> LayarKesalahan()
-            "MVVM" -> FormLaporanScreen()
+            "MVVM" -> FormLaporanScreen(selesai = {})
             "Lapor" -> LayarLapor()
         }
     }
@@ -253,7 +261,7 @@ private fun LayarLapor() {
             Text(if (diForm) "Lihat daftar" else "Lapor")
         }
         if (diForm) {
-            FormLaporanScreen()
+            FormLaporanScreen(selesai = {})
         } else {
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),

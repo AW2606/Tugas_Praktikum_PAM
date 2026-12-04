@@ -12,9 +12,13 @@ object PenyimpananLaporan {
     private val _daftar = MutableStateFlow(laporanAwal)
     val daftar: StateFlow<List<Laporan>> = _daftar.asStateFlow()
 
-    fun tambah(judul: String, lokasi: String) {
+    /** Menambah laporan baru dan mengembalikan id-nya (dipakai untuk langsung membuka detail). */
+    fun tambah(judul: String, lokasi: String): Int {
+        var idBaru = 0
         _daftar.update {
-            it + Laporan((it.maxOfOrNull { l -> l.id } ?: 0) + 1, judul, lokasi, null)
+            idBaru = (it.maxOfOrNull { l -> l.id } ?: 0) + 1
+            it + Laporan(idBaru, judul, lokasi, null)
         }
+        return idBaru
     }
 }

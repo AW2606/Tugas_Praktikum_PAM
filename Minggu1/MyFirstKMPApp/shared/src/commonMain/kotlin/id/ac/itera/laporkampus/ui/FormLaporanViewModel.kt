@@ -25,8 +25,8 @@ class FormLaporanViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.update { it.copy(sedangMengirim = true) }
             delay(800)
-            PenyimpananLaporan.tambah(isian.judul.trim(), isian.lokasi.trim())
-            _uiState.value = FormLaporanUiState(pesan = "Laporan terkirim")
+            val idBaru = PenyimpananLaporan.tambah(isian.judul.trim(), isian.lokasi.trim())
+            _uiState.value = FormLaporanUiState(pesan = "Laporan terkirim", idTerakhir = idBaru)
         }
     }
 }
