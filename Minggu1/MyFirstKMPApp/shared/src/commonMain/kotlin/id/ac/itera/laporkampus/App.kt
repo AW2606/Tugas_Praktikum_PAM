@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -22,13 +23,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import id.ac.itera.laporkampus.ui.BarisLokasi
+import id.ac.itera.laporkampus.ui.FotoLaporan
+import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
 import id.ac.itera.laporkampus.ui.LayarDaftar
 import id.ac.itera.laporkampus.ui.SapaanPelapor
 import id.ac.itera.laporkampus.ui.TombolAksi
 import id.ac.itera.laporkampus.ui.contoh
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto")
 
 @Composable
 @Preview
@@ -42,6 +45,7 @@ fun App() {
                 "Sapaan" -> LayarSapaan()
                 "Susunan" -> LayarSusunan()
                 "Lokasi" -> LayarLokasi()
+                "Foto" -> LayarFoto()
             }
         }
     }
@@ -98,5 +102,18 @@ private fun LayarLokasi() {
             "kemarin",
         )
         BarisLokasi("Labtek 1", "baru saja, lebih dari satu baris pun tetap 1/3 lebar")
+    }
+}
+
+@Composable
+private fun LayarFoto() {
+    Column(
+        Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("FotoLaporan (FotoAtauKosong dulu, lalu LabelStatus):")
+        FotoLaporan(contoh[1])
+        Text("FotoLaporanTertukar (LabelStatus dulu, lalu FotoAtauKosong):")
+        FotoLaporanTertukar(contoh[1])
     }
 }
