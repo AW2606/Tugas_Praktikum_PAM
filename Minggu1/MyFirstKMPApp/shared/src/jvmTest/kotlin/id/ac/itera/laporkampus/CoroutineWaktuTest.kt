@@ -6,6 +6,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlin.system.measureTimeMillis
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class CoroutineWaktuTest {
@@ -25,8 +26,23 @@ class CoroutineWaktuTest {
         println("Bersamaan: $x ms")
         println("Berurutan: $y ms")
 
-        // Bersamaan ≈ delay terlama (1500), berurutan ≈ jumlahnya (1000 + 1500).
-        assertTrue(x in 1500 until 2000, "bersamaan $x ms")
-        assertTrue(y in 2500 until 3000, "berurutan $y ms")
+        // Bersamaan ≈ delay terlama (1000), berurutan ≈ jumlahnya (1000 + 800).
+        assertTrue(x in 1000 until 1500, "bersamaan $x ms")
+        assertTrue(y in 1800 until 2300, "berurutan $y ms")
+    }
+
+    @Test
+    fun asyncAwaitSatuBaris() = runBlocking {
+        val z = measureTimeMillis {
+            // await() langsung menunggu di baris yang sama, jadi async kedua
+            // baru mulai setelah yang pertama selesai (1000 + 800).
+            val laporan = async { ambilLaporan(7) }.await()
+            val riwayat = async { ambilRiwayat(7) }.await()
+            assertEquals(7, laporan.id)
+            assertEquals(2, riwayat.size)
+        }
+        println("Satu baris: $z ms")
+
+        assertTrue(z in 1800 until 2300, "satu baris $z ms")
     }
 }

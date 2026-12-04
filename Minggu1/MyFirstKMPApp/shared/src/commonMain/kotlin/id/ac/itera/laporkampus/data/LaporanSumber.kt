@@ -9,6 +9,6 @@ suspend fun ambilLaporan(id: Int): Laporan {
 }
 
 suspend fun ambilRiwayat(id: Int): List<String> {
-    delay(1500) // tugas: 800 diganti 1500
+    delay(800) // dikembalikan ke 800 ms seperti contoh di video (di Task 2.1 sempat 1500)
     return listOf("Dikirim 08.10", "Diterima 08.40")
 }
