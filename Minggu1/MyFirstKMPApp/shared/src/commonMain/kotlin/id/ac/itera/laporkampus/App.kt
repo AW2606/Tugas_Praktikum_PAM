@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import id.ac.itera.laporkampus.ui.BarisLokasi
 import id.ac.itera.laporkampus.ui.FotoLaporan
 import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
+import id.ac.itera.laporkampus.ui.KartuLaporan
 import id.ac.itera.laporkampus.ui.LayarDaftar
 import id.ac.itera.laporkampus.ui.SapaanPelapor
 import id.ac.itera.laporkampus.ui.TombolAksi
@@ -32,7 +33,7 @@ import id.ac.itera.laporkampus.ui.UrutanModifier
 import id.ac.itera.laporkampus.ui.contoh
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu")
 
 @Composable
 @Preview
@@ -48,6 +49,7 @@ fun App() {
                 "Lokasi" -> LayarLokasi()
                 "Foto" -> LayarFoto()
                 "Modifier" -> UrutanModifier()
+                "Kartu" -> LayarKartu()
             }
         }
     }
@@ -117,5 +119,18 @@ private fun LayarFoto() {
         FotoLaporan(contoh[1])
         Text("FotoLaporanTertukar (LabelStatus dulu, lalu FotoAtauKosong):")
         FotoLaporanTertukar(contoh[1])
+    }
+}
+
+@Composable
+private fun LayarKartu() {
+    val laporan = contoh[1]
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Default:")
+        KartuLaporan(laporan)
+        Text("ringkas = true:")
+        KartuLaporan(laporan, ringkas = true)
+        Text("onKlik (klik lalu lihat konsol):")
+        KartuLaporan(laporan, onKlik = { println("Buka detail ${laporan.id}") })
     }
 }
