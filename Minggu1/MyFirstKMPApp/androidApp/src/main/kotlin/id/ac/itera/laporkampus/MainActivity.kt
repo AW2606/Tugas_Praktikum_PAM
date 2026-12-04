@@ -10,7 +10,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import id.ac.itera.laporkampus.data.DriverFactory
-import id.ac.itera.laporkampus.data.PenyediaDb
 import id.ac.itera.laporkampus.platform.PemberitahuAndroid
 import id.ac.itera.laporkampus.platform.Pemberitahu
 import id.ac.itera.laporkampus.ai.KunciGemini
@@ -20,10 +19,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        // applicationContext (bukan Activity) supaya database tidak ikut mati saat Activity dibuat ulang.
-        PenyediaDb.pasang(DriverFactory(applicationContext))
         // Modul Koin khusus Android; dataModule dan uiModule dipasang di App().
         val modulPlatform = module {
+            // applicationContext (bukan Activity) supaya database tidak ikut mati saat Activity dibuat ulang.
             single { DriverFactory(applicationContext) }
             single<Pemberitahu> { PemberitahuAndroid(applicationContext) }
             // Kunci dari local.properties lewat BuildConfig (lihat androidApp/build.gradle.kts).

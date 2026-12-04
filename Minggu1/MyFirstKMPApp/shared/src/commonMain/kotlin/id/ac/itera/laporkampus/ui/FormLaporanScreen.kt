@@ -13,9 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import id.ac.itera.laporkampus.data.PenyediaDb
-import id.ac.itera.laporkampus.data.PenyimpanDrafDb
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /** testTag tombol Kirim, dipakai UI test (teksnya berubah menjadi "Mengirim" saat proses). */
 const val TAG_KIRIM = "tombolKirim"
@@ -29,7 +28,7 @@ const val TAG_KIRIM = "tombolKirim"
 fun FormLaporanScreen(
     selesai: (Int) -> Unit,
     awal: RuteForm = RuteForm(),
-    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel(PenyimpanDrafDb(PenyediaDb.db.drafQueries), awal = awal) },
+    vm: FormLaporanViewModel = koinViewModel { parametersOf(awal) },
 ) {
     val state by vm.uiState.collectAsState()
     // Navigasi hanya saat BERHASIL terkirim; pesan galat jaringan tetap ditampilkan di form.

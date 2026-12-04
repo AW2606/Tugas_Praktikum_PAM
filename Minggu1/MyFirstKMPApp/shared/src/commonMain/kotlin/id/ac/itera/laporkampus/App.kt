@@ -44,9 +44,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import id.ac.itera.laporkampus.data.PenyediaDb
 import id.ac.itera.laporkampus.data.PenyimpananLaporan
-import id.ac.itera.laporkampus.data.SumberLaporanOffline
 import id.ac.itera.laporkampus.model.belumSelesaiTerbaru
 import id.ac.itera.laporkampus.ui.BarisLokasi
 import id.ac.itera.laporkampus.ui.DaftarPakaiColumn
@@ -74,10 +72,13 @@ import id.ac.itera.laporkampus.di.dataModule
 import id.ac.itera.laporkampus.di.uiModule
 import org.koin.compose.KoinApplication
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+import org.koin.core.qualifier.named
+import id.ac.itera.laporkampus.di.ASISTEN_GAGAL
 import org.koin.core.module.Module
 import org.koin.dsl.koinConfiguration
 import org.koin.dsl.module
-import id.ac.itera.laporkampus.ai.AsistenGagal
 import id.ac.itera.laporkampus.ui.LayarKesalahan
 import id.ac.itera.laporkampus.ui.LayarProfil
 import id.ac.itera.laporkampus.ui.RuteAsisten
@@ -150,14 +151,13 @@ private fun MenuBawah(nav: NavHostController) {
 /** NavHost menggantikan if/when: setiap layar adalah satu tujuan bertipe dari Rute.kt. */
 @Composable
 private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier) {
-    // Sementara (P10 3.1): dependensi diambil dari Koin; ViewModel masih dibuat manual (3.2: koinViewModel).
-    val pemberitahu = koinInject<Pemberitahu>()
-    val asisten = koinInject<AsistenLaporan>()
+    // Semua ViewModel dibuat Koin (uiModule) lewat koinViewModel(); dependensinya dari dataModule
+    // dan modul platform. Layar tidak lagi membuat objek data sendiri.
     NavHost(nav, startDestination = RuteBeranda, modifier = modifier) {
         composable<RuteBeranda> {
-            // Offline-first: daftar dibaca dari database (PenyediaDb), server hanya menyegarkan isinya.
+            // Offline-first: daftar dibaca dari database, server hanya menyegarkan isinya.
             DaftarScreen(
-                vm = viewModel { DaftarViewModel(SumberLaporanOffline(PenyediaDb.db)) }, // sementara
+                vm = koinViewModel<DaftarViewModel>(),
                 bukaDetail = { nav.navigate(RuteDetail(it.id)) },
                 bukaForm = { nav.navigate(RuteForm()) },
                 bukaLatihan = { nav.navigate(RuteLatihan) },
@@ -177,8 +177,8 @@ private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier)
         }
         composable<RuteDetail> { entry ->
             val id = entry.toRoute<RuteDetail>().id
-            // key per id: setiap laporan punya DetailViewModel sendiri.
-            val vm = viewModel(key = "detail-$id") { DetailViewModel(id, pemberitahu) }
+            // id dioper sebagai parameter; setiap entri Detail punya ViewModelStore sendiri.
+            val vm = koinViewModel<DetailViewModel> { parametersOf(id) }
             val state by vm.uiState.collectAsState()
             LayarDetail(
                 state,
@@ -188,14 +188,14 @@ private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier)
             )
         }
         composable<RuteAsisten> {
-            val modePalsu = asisten is AsistenPalsu
+            val modePalsu = koinInject<AsistenLaporan>() is AsistenPalsu
             // Saklar debug: AsistenGagal untuk menunjukkan keadaan Gagal di emulator/desktop.
-            // key berbeda = ViewModel berbeda, jadi mematikan saklar kembali ke asisten biasa.
+            // Qualifier berbeda = ViewModel berbeda, jadi mematikan saklar kembali ke asisten biasa.
             var simulasiGagal by rememberSaveable { mutableStateOf(false) }
             val vm = if (simulasiGagal) {
-                viewModel(key = "asisten-gagal") { AsistenViewModel(AsistenGagal()) }
+                koinViewModel<AsistenViewModel>(qualifier = named(ASISTEN_GAGAL))
             } else {
-                viewModel { AsistenViewModel(asisten) }
+                koinViewModel<AsistenViewModel>()
             }
             // Pakai hanya MENGISI form (tidak mengirim); pelapor tetap menekan Kirim sendiri.
             LayarAsisten(
