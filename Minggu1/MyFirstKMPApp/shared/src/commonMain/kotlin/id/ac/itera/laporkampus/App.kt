@@ -49,6 +49,7 @@ import id.ac.itera.laporkampus.model.belumSelesaiTerbaru
 import id.ac.itera.laporkampus.ui.BarisLokasi
 import id.ac.itera.laporkampus.ui.DaftarPakaiColumn
 import id.ac.itera.laporkampus.ui.DaftarPakaiLazyColumn
+import id.ac.itera.laporkampus.ui.DemoRuteString
 import id.ac.itera.laporkampus.ui.DetailViewModel
 import id.ac.itera.laporkampus.ui.FormLaporan
 import id.ac.itera.laporkampus.ui.FormLaporanScreen
@@ -66,6 +67,7 @@ import id.ac.itera.laporkampus.ui.LayarKesalahan
 import id.ac.itera.laporkampus.ui.LayarProfil
 import id.ac.itera.laporkampus.ui.RuteAsisten
 import id.ac.itera.laporkampus.ui.RuteBeranda
+import id.ac.itera.laporkampus.ui.RuteDemoString
 import id.ac.itera.laporkampus.ui.RuteDetail
 import id.ac.itera.laporkampus.ui.RuteForm
 import id.ac.itera.laporkampus.ui.RuteLatihan
@@ -133,6 +135,7 @@ private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier)
                 lapor = { nav.navigate(RuteForm) },
                 bukaLatihan = { nav.navigate(RuteLatihan) },
                 bukaDetailTidakAda = { nav.navigate(RuteDetail(999)) },
+                bukaDemoString = { nav.navigate(RuteDemoString) },
             )
         }
         composable<RuteForm> {
@@ -159,6 +162,7 @@ private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier)
         composable<RuteAsisten> { LayarAsisten() }
         composable<RuteProfil> { LayarProfil() }
         composable<RuteLatihan> { LayarLatihan() }
+        composable<RuteDemoString> { DemoRuteString(kembali = { nav.popBackStack() }) }
     }
 }
 

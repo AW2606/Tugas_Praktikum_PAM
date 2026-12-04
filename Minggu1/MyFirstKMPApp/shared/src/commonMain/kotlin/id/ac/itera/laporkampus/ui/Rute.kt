@@ -33,3 +33,7 @@ object RuteProfil
 /** Kumpulan layar demo Pertemuan 3-4 (menu PilihanTombol lama). */
 @Serializable
 object RuteLatihan
+
+/** Layar demo rute STRING (P5 3.4), berisi NavHost kecil sendiri. */
+@Serializable
+object RuteDemoString

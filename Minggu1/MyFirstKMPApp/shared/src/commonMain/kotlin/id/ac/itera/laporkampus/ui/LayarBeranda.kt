@@ -30,6 +30,8 @@ fun LayarBeranda(
     bukaLatihan: () -> Unit,
     /** Untuk uji keadaan TidakDitemukan: membuka detail id yang tidak ada (999). */
     bukaDetailTidakAda: () -> Unit = {},
+    /** Membuka demo rute string (P5 3.4). */
+    bukaDemoString: () -> Unit = {},
 ) {
     // Posisi scroll (saveable) ikut disimpan/dipulihkan saat pindah tab dengan pindahTab.
     val posisi = rememberLazyListState()
@@ -42,6 +44,7 @@ fun LayarBeranda(
             Button(onClick = lapor) { Text("Lapor") }
             OutlinedButton(onClick = bukaLatihan) { Text("Latihan") }
             OutlinedButton(onClick = bukaDetailTidakAda) { Text("Buka detail 999") }
+            OutlinedButton(onClick = bukaDemoString) { Text("Rute string") }
         }
         Text(
             "Laporan teratas: #${posisi.firstVisibleItemIndex + 1} dari ${daftar.size}",
