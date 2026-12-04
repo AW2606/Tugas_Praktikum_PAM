@@ -28,10 +28,11 @@ import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
 import id.ac.itera.laporkampus.ui.LayarDaftar
 import id.ac.itera.laporkampus.ui.SapaanPelapor
 import id.ac.itera.laporkampus.ui.TombolAksi
+import id.ac.itera.laporkampus.ui.UrutanModifier
 import id.ac.itera.laporkampus.ui.contoh
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier")
 
 @Composable
 @Preview
@@ -46,6 +47,7 @@ fun App() {
                 "Susunan" -> LayarSusunan()
                 "Lokasi" -> LayarLokasi()
                 "Foto" -> LayarFoto()
+                "Modifier" -> UrutanModifier()
             }
         }
     }
