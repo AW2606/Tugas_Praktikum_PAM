@@ -1,5 +1,6 @@
 package id.ac.itera.laporkampus.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -26,17 +28,20 @@ fun LayarBeranda(
     bukaDetail: (Laporan) -> Unit,
     lapor: () -> Unit,
     bukaLatihan: () -> Unit,
+    /** Untuk uji keadaan TidakDitemukan: membuka detail id yang tidak ada (999). */
+    bukaDetailTidakAda: () -> Unit = {},
 ) {
     // Posisi scroll (saveable) ikut disimpan/dipulihkan saat pindah tab dengan pindahTab.
     val posisi = rememberLazyListState()
     Column(Modifier.fillMaxSize()) {
         Text("LaporKampus", fontSize = 28.sp, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
         Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Button(onClick = lapor) { Text("Lapor") }
             OutlinedButton(onClick = bukaLatihan) { Text("Latihan") }
+            OutlinedButton(onClick = bukaDetailTidakAda) { Text("Buka detail 999") }
         }
         Text(
             "Laporan teratas: #${posisi.firstVisibleItemIndex + 1} dari ${daftar.size}",

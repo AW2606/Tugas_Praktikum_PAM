@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
@@ -48,6 +49,7 @@ import id.ac.itera.laporkampus.model.belumSelesaiTerbaru
 import id.ac.itera.laporkampus.ui.BarisLokasi
 import id.ac.itera.laporkampus.ui.DaftarPakaiColumn
 import id.ac.itera.laporkampus.ui.DaftarPakaiLazyColumn
+import id.ac.itera.laporkampus.ui.DetailViewModel
 import id.ac.itera.laporkampus.ui.FormLaporan
 import id.ac.itera.laporkampus.ui.FormLaporanScreen
 import id.ac.itera.laporkampus.ui.FormLaporanTanpaRemember
@@ -59,6 +61,7 @@ import id.ac.itera.laporkampus.ui.KartuLaporan
 import id.ac.itera.laporkampus.ui.LayarAsisten
 import id.ac.itera.laporkampus.ui.LayarBeranda
 import id.ac.itera.laporkampus.ui.LayarDaftar
+import id.ac.itera.laporkampus.ui.LayarDetail
 import id.ac.itera.laporkampus.ui.LayarKesalahan
 import id.ac.itera.laporkampus.ui.LayarProfil
 import id.ac.itera.laporkampus.ui.RuteAsisten
@@ -129,6 +132,7 @@ private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier)
                 bukaDetail = { nav.navigate(RuteDetail(it.id)) },
                 lapor = { nav.navigate(RuteForm) },
                 bukaLatihan = { nav.navigate(RuteLatihan) },
+                bukaDetailTidakAda = { nav.navigate(RuteDetail(999)) },
             )
         }
         composable<RuteForm> {
@@ -140,12 +144,12 @@ private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier)
                 }
             })
         }
-        composable<RuteDetail> {
-            val id = it.toRoute<RuteDetail>().id
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Detail laporan #$id")
-                Button(onClick = { nav.popBackStack() }) { Text("Kembali") }
-            }
+        composable<RuteDetail> { entry ->
+            val id = entry.toRoute<RuteDetail>().id
+            // key per id: setiap laporan punya DetailViewModel sendiri.
+            val vm = viewModel(key = "detail-$id") { DetailViewModel(id) }
+            val state by vm.uiState.collectAsState()
+            LayarDetail(state, kembali = { nav.popBackStack() })
         }
         composable<RuteAsisten> { LayarAsisten() }
         composable<RuteProfil> { LayarProfil() }
