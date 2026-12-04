@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -23,9 +24,9 @@ fun FormLaporanScreen(
     vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() },
 ) {
     val state by vm.uiState.collectAsState()
-    // Efek samping (navigasi) dijalankan sekali setiap kali pesan berubah menjadi tidak null.
+    // Navigasi hanya saat BERHASIL terkirim; pesan galat jaringan tetap ditampilkan di form.
     LaunchedEffect(state.pesan) {
-        if (state.pesan != null) state.idTerakhir?.let(selesai)
+        if (state.terkirim) state.idTerkirim?.let(selesai)
     }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         KolomTeks("Judul", state.judul, vm::ubahJudul, pesanGalat = state.galatJudul)
@@ -33,6 +34,6 @@ fun FormLaporanScreen(
         Button(onClick = vm::kirim, enabled = state.bisaKirim) {
             Text(if (state.sedangMengirim) "Mengirim" else "Kirim")
         }
-        state.pesan?.let { Text(it) }
+        state.pesan?.let { Text(it, color = if (state.terkirim) Color.Unspecified else Color(0xFFB3261E)) }
     }
 }

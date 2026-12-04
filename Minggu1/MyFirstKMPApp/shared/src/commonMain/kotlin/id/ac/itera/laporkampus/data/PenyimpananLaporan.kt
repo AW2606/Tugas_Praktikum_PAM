@@ -27,4 +27,12 @@ object PenyimpananLaporan {
     fun ubahStatus(id: Int, status: StatusLaporan) {
         _daftar.update { list -> list.map { if (it.id == id) it.copy(status = status) else it } }
     }
+
+    /**
+     * Menyimpan laporan yang sudah punya id (misalnya balasan server setelah POST) ke daftar lokal,
+     * mengganti laporan dengan id sama bila ada. Dipakai agar layar Detail bisa membukanya.
+     */
+    fun simpan(laporan: Laporan) {
+        _daftar.update { list -> list.filter { it.id != laporan.id } + laporan }
+    }
 }
