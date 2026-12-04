@@ -1,6 +1,8 @@
 package com.example.myprofileapp
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -34,18 +36,39 @@ fun App(vm: ProfileViewModel = viewModel { ProfileViewModel() }) {
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            // Memanggil ProfileCard dengan data profil dari ViewModel
-            ProfileCard(
-                name = state.name,
-                bio = state.bio,
-                email = state.email,
-                phone = state.phone,
-                location = state.location,
-                painter = painterResource(Res.drawable.Foto),
-                onFollowClick = {
-                    // Callback saat tombol Follow diklik
-                }
-            )
+            if (state.isEditing) {
+                // Form stateless: nilai turun dari state, perubahan naik ke ViewModel
+                EditProfileForm(
+                    name = state.name,
+                    bio = state.bio,
+                    email = state.email,
+                    phone = state.phone,
+                    location = state.location,
+                    onNameChange = vm::ubahNama,
+                    onBioChange = vm::ubahBio,
+                    onEmailChange = vm::ubahEmail,
+                    onPhoneChange = vm::ubahPhone,
+                    onLocationChange = vm::ubahLocation,
+                    onSimpan = vm::simpanEdit,
+                    onBatal = vm::batalEdit,
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            } else {
+                // Memanggil ProfileCard dengan data profil dari ViewModel
+                ProfileCard(
+                    name = state.name,
+                    bio = state.bio,
+                    email = state.email,
+                    phone = state.phone,
+                    location = state.location,
+                    painter = painterResource(Res.drawable.Foto),
+                    onFollowClick = {
+                        // Callback saat tombol Follow diklik
+                    },
+                    onEditClick = vm::mulaiEdit,
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            }
         }
     }
 }

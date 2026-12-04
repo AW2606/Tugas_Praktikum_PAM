@@ -15,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -210,6 +211,7 @@ fun InfoItem(
  * @param location Lokasi pengguna.
  * @param painter Resource gambar profil.
  * @param onFollowClick Callback yang dipanggil saat tombol Follow diklik.
+ * @param onEditClick Callback yang dipanggil saat tombol Edit Profil diklik.
  * @param modifier Modifier opsional untuk penyesuaian layout.
  */
 @Composable
@@ -221,6 +223,7 @@ fun ProfileCard(
     location: String,
     painter: Painter,
     onFollowClick: () -> Unit = {},
+    onEditClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     // Card pembungkus profil dengan elevation 4.dp dan sudut membulat 12.dp
@@ -279,6 +282,14 @@ fun ProfileCard(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = "Follow")
+            }
+
+            // (7) Tombol Edit Profil: hanya mengirim event ke atas, tidak mengubah apa pun sendiri
+            OutlinedButton(
+                onClick = onEditClick,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = "Edit Profil")
             }
         }
     }
