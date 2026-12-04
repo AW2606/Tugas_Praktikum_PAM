@@ -4,6 +4,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import id.ac.itera.laporkampus.data.DriverFactory
 import id.ac.itera.laporkampus.data.PenyediaDb
+import id.ac.itera.laporkampus.platform.PemberitahuDesktop
 
 fun main() {
     // Sekali saja, sebelum UI dibuat.
@@ -13,7 +14,7 @@ fun main() {
             onCloseRequest = ::exitApplication,
             title = "LaporKampus",
         ) {
-            App()
+            App(pemberitahu = PemberitahuDesktop())
         }
     }
 }

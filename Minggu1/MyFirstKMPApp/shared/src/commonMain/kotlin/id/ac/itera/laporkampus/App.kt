@@ -84,16 +84,22 @@ import id.ac.itera.laporkampus.ui.contoh200
 import id.ac.itera.laporkampus.ui.jumlahKartuDigambar
 import id.ac.itera.laporkampus.ui.pindahTab
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
+import id.ac.itera.laporkampus.platform.Pemberitahu
+import id.ac.itera.laporkampus.platform.PemberitahuPalsu
 
 private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember", "Rotasi", "TigaGaya", "Form", "Kesalahan", "MVVM", "Lapor")
 
+/**
+ * @param pemberitahu implementasi khusus platform, disuntikkan dari titik masuk (MainActivity,
+ * main() desktop, MainViewController iOS). Default PemberitahuPalsu untuk preview.
+ */
 @Composable
 @Preview
-fun App() {
+fun App(pemberitahu: Pemberitahu = PemberitahuPalsu()) {
     MaterialTheme {
         val nav = rememberNavController()
         Scaffold(bottomBar = { MenuBawah(nav) }) { padding ->
-            NavigasiUtama(nav, Modifier.padding(padding))
+            NavigasiUtama(nav, pemberitahu, Modifier.padding(padding))
         }
     }
 }
@@ -128,7 +134,7 @@ private fun MenuBawah(nav: NavHostController) {
 
 /** NavHost menggantikan if/when: setiap layar adalah satu tujuan bertipe dari Rute.kt. */
 @Composable
-private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier) {
+private fun NavigasiUtama(nav: NavHostController, pemberitahu: Pemberitahu, modifier: Modifier = Modifier) {
     NavHost(nav, startDestination = RuteBeranda, modifier = modifier) {
         composable<RuteBeranda> {
             // Offline-first: daftar dibaca dari database (PenyediaDb), server hanya menyegarkan isinya.
@@ -153,7 +159,7 @@ private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier)
         composable<RuteDetail> { entry ->
             val id = entry.toRoute<RuteDetail>().id
             // key per id: setiap laporan punya DetailViewModel sendiri.
-            val vm = viewModel(key = "detail-$id") { DetailViewModel(id) }
+            val vm = viewModel(key = "detail-$id") { DetailViewModel(id, pemberitahu) }
             val state by vm.uiState.collectAsState()
             LayarDetail(
                 state,
