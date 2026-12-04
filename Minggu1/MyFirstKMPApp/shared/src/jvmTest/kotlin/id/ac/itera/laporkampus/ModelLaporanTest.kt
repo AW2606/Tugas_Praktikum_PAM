@@ -30,4 +30,12 @@ class ModelLaporanTest {
         assertEquals(listOf("#7 Proyektor mati, GKU 1 R201"), baru)
         assertEquals("kuning", warna(b.status))
     }
+
+    @Test
+    fun labelDitolak() {
+        val ditolak = StatusLaporan.Ditolak("Bukan wewenang kampus")
+        println(ditolak.label())
+        assertEquals("Ditolak: Bukan wewenang kampus", ditolak.label())
+        assertEquals("merah", warna(ditolak))
+    }
 }
