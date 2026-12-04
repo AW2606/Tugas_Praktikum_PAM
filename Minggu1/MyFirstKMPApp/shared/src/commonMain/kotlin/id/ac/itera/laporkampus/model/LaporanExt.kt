@@ -15,3 +15,5 @@ fun warna(s: StatusLaporan): String = when (s) {
 }
 
 fun Laporan.ringkas(): String = "#$id $judul, $lokasi"
+
+fun Laporan.adaFoto(): Boolean = !fotoUrl.isNullOrBlank()
