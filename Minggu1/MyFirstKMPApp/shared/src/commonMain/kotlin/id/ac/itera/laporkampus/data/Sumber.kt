@@ -7,13 +7,26 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 interface Sumber<T> {
+    suspend fun semua(): List<T>
     suspend fun ambil(id: Int): T
     fun pantau(id: Int): Flow<T>
+    suspend fun kirim(baru: T): T
 }
 
 fun contohLaporan(id: Int) = Laporan(id, "Proyektor mati", "GKU 1 R201", null)
 
 class SumberLaporanPalsu : Sumber<Laporan> {
+    override suspend fun semua(): List<Laporan> {
+        delay(1000)
+        return listOf(contohLaporan(1), contohLaporan(2))
+    }
+
+    /** Pura-pura menyimpan: membalas laporan yang sama dengan id baru, seperti server sungguhan. */
+    override suspend fun kirim(baru: Laporan): Laporan {
+        delay(500)
+        return baru.copy(id = 100)
+    }
+
     override suspend fun ambil(id: Int): Laporan {
         delay(1000)
         return contohLaporan(id)
