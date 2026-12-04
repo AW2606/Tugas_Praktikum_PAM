@@ -56,9 +56,11 @@ import id.ac.itera.laporkampus.ui.FormRotasi
 import id.ac.itera.laporkampus.ui.FotoLaporan
 import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
 import id.ac.itera.laporkampus.ui.KartuLaporan
+import id.ac.itera.laporkampus.ui.LayarAsisten
 import id.ac.itera.laporkampus.ui.LayarBeranda
 import id.ac.itera.laporkampus.ui.LayarDaftar
 import id.ac.itera.laporkampus.ui.LayarKesalahan
+import id.ac.itera.laporkampus.ui.LayarProfil
 import id.ac.itera.laporkampus.ui.RuteAsisten
 import id.ac.itera.laporkampus.ui.RuteBeranda
 import id.ac.itera.laporkampus.ui.RuteDetail
@@ -72,6 +74,7 @@ import id.ac.itera.laporkampus.ui.UrutanModifier
 import id.ac.itera.laporkampus.ui.contoh
 import id.ac.itera.laporkampus.ui.contoh200
 import id.ac.itera.laporkampus.ui.jumlahKartuDigambar
+import id.ac.itera.laporkampus.ui.pindahTab
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
 private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember", "Rotasi", "TigaGaya", "Form", "Kesalahan", "MVVM", "Lapor")
@@ -105,10 +108,9 @@ private fun MenuBawah(nav: NavHostController) {
         tabMenu.forEach { tab ->
             NavigationBarItem(
                 selected = tujuan?.hierarchy?.any { it.hasRoute(tab.rute::class) } == true,
-                // SENGAJA navigate POLOS tanpa opsi (sesuai tugas 2.2). Akibatnya setiap klik
-                // menumpuk tujuan baru di back stack (Beranda -> Asisten -> Profil -> Asisten ...),
-                // tombol Kembali menelusuri semua klik itu, dan state tiap tab tidak disimpan.
-                onClick = { nav.navigate(tab.rute) },
+                // Dulu (2.2) navigate POLOS: setiap klik menumpuk tujuan baru di back stack dan state
+                // tab tidak disimpan. Sekarang pindahTab: tumpukan tetap pendek dan state dipulihkan.
+                onClick = { pindahTab(nav, tab.rute) },
                 icon = { Icon(tab.ikon, contentDescription = null) },
                 label = { Text(tab.label) },
             )
@@ -145,8 +147,8 @@ private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier)
                 Button(onClick = { nav.popBackStack() }) { Text("Kembali") }
             }
         }
-        composable<RuteAsisten> { Text("Asisten") }
-        composable<RuteProfil> { Text("Profil") }
+        composable<RuteAsisten> { LayarAsisten() }
+        composable<RuteProfil> { LayarProfil() }
         composable<RuteLatihan> { LayarLatihan() }
     }
 }
