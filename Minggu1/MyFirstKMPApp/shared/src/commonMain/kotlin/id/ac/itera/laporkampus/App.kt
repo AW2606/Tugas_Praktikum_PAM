@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import id.ac.itera.laporkampus.model.belumSelesaiTerbaru
 import id.ac.itera.laporkampus.ui.BarisLokasi
 import id.ac.itera.laporkampus.ui.FotoLaporan
 import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
@@ -33,7 +34,7 @@ import id.ac.itera.laporkampus.ui.UrutanModifier
 import id.ac.itera.laporkampus.ui.contoh
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar")
 
 @Composable
 @Preview
@@ -50,6 +51,7 @@ fun App() {
                 "Foto" -> LayarFoto()
                 "Modifier" -> UrutanModifier()
                 "Kartu" -> LayarKartu()
+                "Daftar" -> LayarDaftar(belumSelesaiTerbaru(contoh))
             }
         }
     }

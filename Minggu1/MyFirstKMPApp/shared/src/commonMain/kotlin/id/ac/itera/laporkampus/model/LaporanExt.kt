@@ -17,3 +17,6 @@ fun warna(s: StatusLaporan): String = when (s) {
 fun Laporan.ringkas(): String = "#$id $judul, $lokasi"
 
 fun Laporan.adaFoto(): Boolean = !fotoUrl.isNullOrBlank()
+
+fun belumSelesaiTerbaru(semua: List<Laporan>): List<Laporan> =
+    semua.filter { it.status !is StatusLaporan.Selesai }.sortedByDescending { it.id }
