@@ -18,11 +18,13 @@ import id.ac.itera.laporkampus.data.PenyediaDb
 /**
  * @param selesai dipanggil sekali setelah laporan terkirim, dengan id laporan baru. Layar ini tidak
  * tahu soal navigasi; pemanggil (NavHost) yang memutuskan mau pindah ke mana.
+ * @param awal isian awal (misalnya dari saran Asisten). Kosong = pakai draf seperti biasa.
  */
 @Composable
 fun FormLaporanScreen(
     selesai: (Int) -> Unit,
-    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel(PenyediaDb.db.drafQueries) },
+    awal: RuteForm = RuteForm(),
+    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel(PenyediaDb.db.drafQueries, awal = awal) },
 ) {
     val state by vm.uiState.collectAsState()
     // Navigasi hanya saat BERHASIL terkirim; pesan galat jaringan tetap ditampilkan di form.

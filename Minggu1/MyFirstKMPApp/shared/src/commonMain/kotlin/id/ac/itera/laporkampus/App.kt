@@ -66,6 +66,9 @@ import id.ac.itera.laporkampus.ui.DaftarScreen
 import id.ac.itera.laporkampus.ui.DaftarViewModel
 import id.ac.itera.laporkampus.ui.LayarDaftar
 import id.ac.itera.laporkampus.ui.LayarDetail
+import id.ac.itera.laporkampus.ui.AsistenViewModel
+import id.ac.itera.laporkampus.ui.keRuteForm
+import id.ac.itera.laporkampus.ai.AsistenPalsu
 import id.ac.itera.laporkampus.ui.LayarKesalahan
 import id.ac.itera.laporkampus.ui.LayarProfil
 import id.ac.itera.laporkampus.ui.RuteAsisten
@@ -141,14 +144,15 @@ private fun NavigasiUtama(nav: NavHostController, pemberitahu: Pemberitahu, modi
             DaftarScreen(
                 vm = viewModel { DaftarViewModel(SumberLaporanOffline(PenyediaDb.db)) },
                 bukaDetail = { nav.navigate(RuteDetail(it.id)) },
-                bukaForm = { nav.navigate(RuteForm) },
+                bukaForm = { nav.navigate(RuteForm()) },
                 bukaLatihan = { nav.navigate(RuteLatihan) },
                 bukaDetailTidakAda = { nav.navigate(RuteDetail(999)) },
                 bukaDemoString = { nav.navigate(RuteDemoString) },
             )
         }
-        composable<RuteForm> {
-            FormLaporanScreen(selesai = { idBaru ->
+        composable<RuteForm> { entry ->
+            val awal = entry.toRoute<RuteForm>()
+            FormLaporanScreen(awal = awal, selesai = { idBaru ->
                 // Buang Form dari tumpukan: Beranda -> Detail, jadi Kembali dari Detail ke Beranda.
                 nav.navigate(RuteDetail(idBaru)) {
                     popUpTo<RuteBeranda>()
@@ -168,7 +172,11 @@ private fun NavigasiUtama(nav: NavHostController, pemberitahu: Pemberitahu, modi
                 tandaiSelesai = vm::tandaiSelesai,
             )
         }
-        composable<RuteAsisten> { LayarAsisten() }
+        composable<RuteAsisten> {
+            val vm = viewModel { AsistenViewModel(AsistenPalsu()) }
+            // Pakai hanya MENGISI form (tidak mengirim); pelapor tetap menekan Kirim sendiri.
+            LayarAsisten(vm, pakai = { deskripsi, saran -> nav.navigate(saran.keRuteForm(deskripsi)) })
+        }
         composable<RuteProfil> { LayarProfil() }
         composable<RuteLatihan> { LayarLatihan() }
         composable<RuteDemoString> { DemoRuteString(kembali = { nav.popBackStack() }) }

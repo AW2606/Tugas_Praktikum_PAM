@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 class FormLaporanViewModel(
     private val draf: DrafQueries,
     private val sumber: Sumber<Laporan> = SumberLaporanJaringan(),
+    awal: RuteForm = RuteForm(),
 ) : ViewModel() {
     // Hanya ViewModel yang boleh menulis; layar cukup membaca uiState.
     private val _uiState = MutableStateFlow(FormLaporanUiState())
@@ -37,6 +38,11 @@ class FormLaporanViewModel(
         // Pulihkan draf terakhir (misalnya setelah aplikasi ditutup di tengah mengisi form).
         draf.ambilDraf().executeAsOneOrNull()?.let { d ->
             _uiState.update { it.copy(judul = d.judul, lokasi = d.lokasi) }
+        }
+        // Isian dari Asisten menang atas draf lama. Hanya sekali di sini (ViewModel bertahan saat
+        // rotasi), jadi editan pengguna tidak tertimpa lagi.
+        if (awal.judul.isNotBlank() || awal.lokasi.isNotBlank()) {
+            _uiState.update { it.copy(judul = awal.judul.take(40), lokasi = awal.lokasi, prioritas = awal.prioritas) }
         }
         // Simpan otomatis 500 ms setelah pengguna berhenti mengetik.
         viewModelScope.launch {

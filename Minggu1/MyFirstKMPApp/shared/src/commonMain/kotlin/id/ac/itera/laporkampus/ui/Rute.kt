@@ -8,8 +8,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 object RuteBeranda
 
+/** Form laporan; argumen opsional dipakai untuk mengisi form dari saran Asisten (P9). */
 @Serializable
-object RuteForm
+data class RuteForm(val judul: String = "", val lokasi: String = "", val prioritas: Int = 3)
 
 // PERCOBAAN P5 1.4: kalau @Serializable di bawah ini dihapus, proyek TETAP lolos compile, tetapi
 // aplikasi crash saat dijalankan (desktop), tepat ketika NavHost membangun graf di
