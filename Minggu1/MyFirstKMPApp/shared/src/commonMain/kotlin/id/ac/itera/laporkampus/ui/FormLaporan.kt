@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -65,5 +66,27 @@ fun FormLaporanTanpaRemember() {
             label = { Text("Judul (tanpa remember)") },
         )
         Text("${judul.length} dari 40 karakter")
+    }
+}
+
+/**
+ * remember lawan rememberSaveable. Di Android, memutar layar membuat ulang Activity (MainActivity
+ * tidak memakai android:configChanges), sehingga seluruh komposisi dibuang:
+ * - "Judul (remember)" HILANG, karena remember hanya bertahan selama composable masih di komposisi.
+ * - "Lokasi (rememberSaveable)" TETAP, karena nilainya disimpan ke saved instance state (Bundle)
+ *   lalu dipulihkan setelah Activity dibuat ulang.
+ */
+@Composable
+fun FormRotasi() {
+    var judul by remember { mutableStateOf("") }
+    var lokasi by rememberSaveable { mutableStateOf("") }
+    Column(Modifier.padding(16.dp)) {
+        TextField(value = judul, onValueChange = { judul = it }, label = { Text("Judul (remember)") })
+        TextField(
+            value = lokasi,
+            onValueChange = { lokasi = it },
+            label = { Text("Lokasi (rememberSaveable)") },
+        )
+        Text("Isi keduanya, lalu putar layar di Android.")
     }
 }

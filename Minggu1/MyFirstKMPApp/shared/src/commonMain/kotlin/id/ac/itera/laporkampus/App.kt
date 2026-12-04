@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,6 +30,7 @@ import id.ac.itera.laporkampus.ui.DaftarPakaiLazyColumn
 import id.ac.itera.laporkampus.ui.FormLaporan
 import id.ac.itera.laporkampus.ui.FormLaporanTanpaRemember
 import id.ac.itera.laporkampus.ui.FormLaporanVariabelBiasa
+import id.ac.itera.laporkampus.ui.FormRotasi
 import id.ac.itera.laporkampus.ui.FotoLaporan
 import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
 import id.ac.itera.laporkampus.ui.KartuLaporan
@@ -41,13 +43,14 @@ import id.ac.itera.laporkampus.ui.contoh200
 import id.ac.itera.laporkampus.ui.jumlahKartuDigambar
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember", "Rotasi")
 
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
-        var layar by remember { mutableStateOf(daftarLayar.last()) }
+        // rememberSaveable: tab aktif tetap sama setelah layar diputar di Android (lihat tab "Rotasi").
+        var layar by rememberSaveable { mutableStateOf(daftarLayar.last()) }
         Column(Modifier.safeContentPadding().fillMaxSize()) {
             PilihanTombol(daftarLayar, layar) { layar = it }
             HorizontalDivider()
@@ -62,6 +65,7 @@ fun App() {
                 "200" -> Layar200()
                 "Variabel" -> FormLaporanVariabelBiasa()
                 "Remember" -> LayarRemember()
+                "Rotasi" -> FormRotasi()
             }
         }
     }
