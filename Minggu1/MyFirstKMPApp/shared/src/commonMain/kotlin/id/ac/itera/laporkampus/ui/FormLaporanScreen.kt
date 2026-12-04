@@ -10,11 +10,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import id.ac.itera.laporkampus.data.PenyediaDb
 import id.ac.itera.laporkampus.data.PenyimpanDrafDb
+
+/** testTag tombol Kirim, dipakai UI test (teksnya berubah menjadi "Mengirim" saat proses). */
+const val TAG_KIRIM = "tombolKirim"
 
 /**
  * @param selesai dipanggil sekali setelah laporan terkirim, dengan id laporan baru. Layar ini tidak
@@ -41,7 +45,7 @@ fun FormLaporanScreen(
             state.ukuranFoto?.let { "Ada foto bukti (${(it + 1023) / 1024} KB)" } ?: "Belum ada foto bukti",
             color = Color.Gray,
         )
-        Button(onClick = vm::kirim, enabled = state.bisaKirim) {
+        Button(onClick = vm::kirim, enabled = state.bisaKirim, modifier = Modifier.testTag(TAG_KIRIM)) {
             Text(if (state.sedangMengirim) "Mengirim" else "Kirim")
         }
         state.pesan?.let { Text(it, color = if (state.terkirim) Color.Unspecified else Color(0xFFB3261E)) }
