@@ -7,16 +7,22 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -26,10 +32,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import id.ac.itera.laporkampus.data.PenyimpananLaporan
@@ -69,16 +80,45 @@ private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifie
 @Preview
 fun App() {
     MaterialTheme {
-        Surface(Modifier.fillMaxSize()) {
-            NavigasiUtama(Modifier.safeContentPadding())
+        val nav = rememberNavController()
+        Scaffold(bottomBar = { MenuBawah(nav) }) { padding ->
+            NavigasiUtama(nav, Modifier.padding(padding))
+        }
+    }
+}
+
+/** Satu tab di menu bawah: label, ikon, dan rute bertipe tujuannya. */
+private data class TabMenu(val label: String, val ikon: ImageVector, val rute: Any)
+
+private val tabMenu = listOf(
+    TabMenu("Beranda", Icons.Default.Home, RuteBeranda),
+    TabMenu("Asisten", Icons.Default.Face, RuteAsisten),
+    TabMenu("Profil", Icons.Default.Person, RuteProfil),
+)
+
+@Composable
+private fun MenuBawah(nav: NavHostController) {
+    // Tujuan yang sedang tampil; dipakai untuk menandai tab yang aktif.
+    val entri by nav.currentBackStackEntryAsState()
+    val tujuan = entri?.destination
+    NavigationBar {
+        tabMenu.forEach { tab ->
+            NavigationBarItem(
+                selected = tujuan?.hierarchy?.any { it.hasRoute(tab.rute::class) } == true,
+                // SENGAJA navigate POLOS tanpa opsi (sesuai tugas 2.2). Akibatnya setiap klik
+                // menumpuk tujuan baru di back stack (Beranda -> Asisten -> Profil -> Asisten ...),
+                // tombol Kembali menelusuri semua klik itu, dan state tiap tab tidak disimpan.
+                onClick = { nav.navigate(tab.rute) },
+                icon = { Icon(tab.ikon, contentDescription = null) },
+                label = { Text(tab.label) },
+            )
         }
     }
 }
 
 /** NavHost menggantikan if/when: setiap layar adalah satu tujuan bertipe dari Rute.kt. */
 @Composable
-private fun NavigasiUtama(modifier: Modifier = Modifier) {
-    val nav = rememberNavController()
+private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier) {
     NavHost(nav, startDestination = RuteBeranda, modifier = modifier) {
         composable<RuteBeranda> {
             val daftar by PenyimpananLaporan.daftar.collectAsState()
