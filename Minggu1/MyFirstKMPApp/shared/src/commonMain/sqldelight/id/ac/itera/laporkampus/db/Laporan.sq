@@ -1,2 +1,20 @@
--- Tabel dan query laporan. Sengaja masih kosong pada P7 1.3 (hanya agar task generate berjalan);
--- isinya ditambahkan pada P7 2.1.
+CREATE TABLE LaporanEntity (
+    id INTEGER NOT NULL PRIMARY KEY,
+    judul TEXT NOT NULL,
+    lokasi TEXT NOT NULL,
+    status TEXT NOT NULL,
+    petugas TEXT,
+    catatan TEXT
+);
+
+semua:
+SELECT * FROM LaporanEntity ORDER BY id DESC;
+
+byId:
+SELECT * FROM LaporanEntity WHERE id = ?;
+
+simpan:
+INSERT OR REPLACE INTO LaporanEntity VALUES (?, ?, ?, ?, ?, ?);
+
+hapusSemua:
+DELETE FROM LaporanEntity;
