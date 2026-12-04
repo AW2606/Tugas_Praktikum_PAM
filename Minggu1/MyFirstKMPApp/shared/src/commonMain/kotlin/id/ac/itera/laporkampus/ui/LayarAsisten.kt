@@ -12,6 +12,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,12 +35,15 @@ import id.ac.itera.laporkampus.ai.SaranLaporan
  *
  * @param pakai dipanggil dengan deskripsi dan saran yang sudah (mungkin) diedit pengguna.
  * @param modePalsu true bila kunci Gemini tidak tersedia dan AsistenPalsu yang dipakai.
+ * @param ubahSimulasiGagal bila tidak null, tampil saklar debug "Simulasi gagal" (AsistenGagal).
  */
 @Composable
 fun LayarAsisten(
     vm: AsistenViewModel,
     pakai: (deskripsi: String, saran: SaranLaporan) -> Unit,
     modePalsu: Boolean = false,
+    simulasiGagal: Boolean = false,
+    ubahSimulasiGagal: ((Boolean) -> Unit)? = null,
 ) {
     val state by vm.ui.collectAsState()
     // rememberSaveable: deskripsi tetap ada saat pindah tab, rotasi, dan saat saran gagal.
@@ -52,6 +57,12 @@ fun LayarAsisten(
         Text("Asisten", fontSize = 28.sp)
         if (modePalsu) Text("mode palsu (kunci Gemini tidak tersedia)", color = Color.Gray, fontSize = 12.sp)
         Text("Ceritakan kerusakannya, asisten menyarankan kategori, gedung, dan urgensi.", color = Color.Gray)
+        if (ubahSimulasiGagal != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(checked = simulasiGagal, onCheckedChange = ubahSimulasiGagal)
+                Text("  Simulasi gagal (debug)", color = Color.Gray, fontSize = 12.sp)
+            }
+        }
         KolomTeks("Deskripsi kerusakan", deskripsi, { deskripsi = it })
         Button(onClick = { vm.minta(deskripsi) }, enabled = !memuat && deskripsi.isNotBlank()) {
             Text("Minta saran")

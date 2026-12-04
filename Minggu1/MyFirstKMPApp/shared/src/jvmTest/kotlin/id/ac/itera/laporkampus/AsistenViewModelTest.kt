@@ -1,6 +1,7 @@
 package id.ac.itera.laporkampus
 
 import androidx.lifecycle.viewModelScope
+import id.ac.itera.laporkampus.ai.AsistenGagal
 import id.ac.itera.laporkampus.ai.AsistenPalsu
 import id.ac.itera.laporkampus.ai.SaranLaporan
 import id.ac.itera.laporkampus.ui.AsistenUiState
@@ -68,5 +69,24 @@ class AsistenViewModelTest {
         assertEquals(5, s.prioritas)
         assertEquals(null, s.pesan, "belum dikirim")
         form.viewModelScope.cancel()
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AsistenGagalTest {
+    @BeforeTest fun pasangMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    @AfterTest fun lepasMain() = Dispatchers.resetMain()
+
+    @Test
+    fun asistenGagalBerakhirDiGagalTanpaException() = runTest {
+        val vm = AsistenViewModel(AsistenGagal())
+        vm.minta("AC di GKU 1 R201 netes ke meja, lantai licin")
+        runCurrent()
+        println("Keadaan akhir: ${vm.ui.value}")
+        assertEquals(AsistenUiState.Gagal("Saran AI belum bisa dibuat"), vm.ui.value)
+        // Bisa langsung minta lagi; tidak macet di Memuat.
+        vm.abaikan()
+        assertEquals(AsistenUiState.Kosong, vm.ui.value)
+        vm.viewModelScope.cancel()
     }
 }

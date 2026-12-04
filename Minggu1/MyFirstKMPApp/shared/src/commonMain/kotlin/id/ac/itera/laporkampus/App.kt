@@ -70,6 +70,7 @@ import id.ac.itera.laporkampus.ui.AsistenViewModel
 import id.ac.itera.laporkampus.ui.keRuteForm
 import id.ac.itera.laporkampus.ai.AsistenPalsu
 import id.ac.itera.laporkampus.ai.AsistenGemini
+import id.ac.itera.laporkampus.ai.AsistenGagal
 import id.ac.itera.laporkampus.data.buatClient
 import id.ac.itera.laporkampus.ui.LayarKesalahan
 import id.ac.itera.laporkampus.ui.LayarProfil
@@ -183,9 +184,22 @@ private fun NavigasiUtama(
         }
         composable<RuteAsisten> {
             val modePalsu = kunciGemini.isBlank()
-            val vm = viewModel { AsistenViewModel(if (modePalsu) AsistenPalsu() else AsistenGemini(buatClient(), kunciGemini)) }
+            // Saklar debug: AsistenGagal untuk menunjukkan keadaan Gagal di emulator/desktop.
+            // key berbeda = ViewModel berbeda, jadi mematikan saklar kembali ke asisten biasa.
+            var simulasiGagal by rememberSaveable { mutableStateOf(false) }
+            val vm = if (simulasiGagal) {
+                viewModel(key = "asisten-gagal") { AsistenViewModel(AsistenGagal()) }
+            } else {
+                viewModel { AsistenViewModel(if (modePalsu) AsistenPalsu() else AsistenGemini(buatClient(), kunciGemini)) }
+            }
             // Pakai hanya MENGISI form (tidak mengirim); pelapor tetap menekan Kirim sendiri.
-            LayarAsisten(vm, modePalsu = modePalsu, pakai = { deskripsi, saran -> nav.navigate(saran.keRuteForm(deskripsi)) })
+            LayarAsisten(
+                vm,
+                modePalsu = modePalsu,
+                pakai = { deskripsi, saran -> nav.navigate(saran.keRuteForm(deskripsi)) },
+                simulasiGagal = simulasiGagal,
+                ubahSimulasiGagal = { simulasiGagal = it },
+            )
         }
         composable<RuteProfil> { LayarProfil() }
         composable<RuteLatihan> { LayarLatihan() }
