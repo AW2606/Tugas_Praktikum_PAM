@@ -35,6 +35,7 @@ import id.ac.itera.laporkampus.ui.FotoLaporan
 import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
 import id.ac.itera.laporkampus.ui.KartuLaporan
 import id.ac.itera.laporkampus.ui.LayarDaftar
+import id.ac.itera.laporkampus.ui.LayarKesalahan
 import id.ac.itera.laporkampus.ui.SapaanPelapor
 import id.ac.itera.laporkampus.ui.TigaGayaState
 import id.ac.itera.laporkampus.ui.TombolAksi
@@ -44,7 +45,7 @@ import id.ac.itera.laporkampus.ui.contoh200
 import id.ac.itera.laporkampus.ui.jumlahKartuDigambar
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember", "Rotasi", "TigaGaya", "Form")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember", "Rotasi", "TigaGaya", "Form", "Kesalahan")
 
 @Composable
 @Preview
@@ -69,6 +70,7 @@ fun App() {
                 "Rotasi" -> FormRotasi()
                 "TigaGaya" -> TigaGayaState()
                 "Form" -> FormLaporan()
+                "Kesalahan" -> LayarKesalahan()
             }
         }
     }
