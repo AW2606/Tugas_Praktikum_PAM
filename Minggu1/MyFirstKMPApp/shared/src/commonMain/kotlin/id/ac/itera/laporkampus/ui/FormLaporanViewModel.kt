@@ -2,6 +2,7 @@ package id.ac.itera.laporkampus.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.ac.itera.laporkampus.data.PenyimpananLaporan
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,10 +20,12 @@ class FormLaporanViewModel : ViewModel() {
     fun ubahLokasi(t: String) = _uiState.update { it.copy(lokasi = t) }
 
     fun kirim() {
-        if (!_uiState.value.bisaKirim) return
+        val isian = _uiState.value
+        if (!isian.bisaKirim) return
         viewModelScope.launch {
             _uiState.update { it.copy(sedangMengirim = true) }
             delay(800)
+            PenyimpananLaporan.tambah(isian.judul.trim(), isian.lokasi.trim())
             _uiState.value = FormLaporanUiState(pesan = "Laporan terkirim")
         }
     }

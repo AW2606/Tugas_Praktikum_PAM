@@ -3,10 +3,13 @@ package id.ac.itera.laporkampus
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -15,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import id.ac.itera.laporkampus.data.PenyimpananLaporan
 import id.ac.itera.laporkampus.model.belumSelesaiTerbaru
 import id.ac.itera.laporkampus.ui.BarisLokasi
 import id.ac.itera.laporkampus.ui.DaftarPakaiColumn
@@ -46,7 +51,7 @@ import id.ac.itera.laporkampus.ui.contoh200
 import id.ac.itera.laporkampus.ui.jumlahKartuDigambar
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember", "Rotasi", "TigaGaya", "Form", "Kesalahan", "MVVM")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember", "Rotasi", "TigaGaya", "Form", "Kesalahan", "MVVM", "Lapor")
 
 @Composable
 @Preview
@@ -73,6 +78,7 @@ fun App() {
                 "Form" -> FormLaporan()
                 "Kesalahan" -> LayarKesalahan()
                 "MVVM" -> FormLaporanScreen()
+                "Lapor" -> LayarLapor()
             }
         }
     }
@@ -183,5 +189,27 @@ private fun LayarRemember() {
         FormLaporan()
         Text("Tanpa remember:", Modifier.padding(start = 16.dp, top = 16.dp))
         FormLaporanTanpaRemember()
+    }
+}
+
+/** Layar "Lapor": menukar antara form (MVVM) dan daftar yang membaca PenyimpananLaporan. */
+@Composable
+private fun LayarLapor() {
+    var diForm by remember { mutableStateOf(false) }
+    val daftar by PenyimpananLaporan.daftar.collectAsState()
+    Column {
+        Button(onClick = { diForm = !diForm }, modifier = Modifier.padding(horizontal = 16.dp)) {
+            Text(if (diForm) "Lihat daftar" else "Lapor")
+        }
+        if (diForm) {
+            FormLaporanScreen()
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(daftar, key = { it.id }) { KartuLaporan(it) }
+            }
+        }
     }
 }
