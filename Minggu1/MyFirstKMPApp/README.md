@@ -1,3 +1,18 @@
+# LaporKampus
+
+**Nama:** Adhitya Warman  
+**NIM:** 124140007
+
+Hello World bawaan proyek KMP diubah menjadi "Halo, Adhitya Warman!" dengan menampilkan NIM dan nama platform. Nama platform diambil lewat `expect fun getPlatform()` di `commonMain` dan `actual` di `androidMain`, `iosMain`, serta `jvmMain`.
+
+## Dokumentasi
+
+Aplikasi berjalan di Android:
+
+![Dokumentasi aplikasi berjalan di Android](dokumentasi.png)
+
+---
+
 This is a Kotlin Multiplatform project targeting Android, iOS, Desktop (JVM).
 
 * [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
