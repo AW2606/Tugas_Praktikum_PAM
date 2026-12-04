@@ -25,10 +25,16 @@ fun LaporanDto.keLaporan() = Laporan(
     judul = judul,
     lokasi = lokasi,
     fotoUrl = null,
-    status = when (status) {
-        "Diproses" -> StatusLaporan.Diproses(petugas.orEmpty())
-        "Selesai" -> StatusLaporan.Selesai(catatan.orEmpty())
-        "Ditolak" -> StatusLaporan.Ditolak(catatan.orEmpty())
-        else -> StatusLaporan.Baru
-    },
+    status = statusDariTeks(status, petugas, catatan),
 )
+
+/**
+ * Aturan bersama untuk mengubah status teks (dari server maupun database) menjadi StatusLaporan.
+ * Dipakai oleh LaporanDto.keLaporan() dan LaporanEntity.keLaporan().
+ */
+fun statusDariTeks(status: String, petugas: String?, catatan: String?): StatusLaporan = when (status) {
+    "Diproses" -> StatusLaporan.Diproses(petugas.orEmpty())
+    "Selesai" -> StatusLaporan.Selesai(catatan.orEmpty())
+    "Ditolak" -> StatusLaporan.Ditolak(catatan.orEmpty())
+    else -> StatusLaporan.Baru
+}
