@@ -3,8 +3,12 @@ package id.ac.itera.laporkampus.ai
 import kotlinx.serialization.Serializable
 
 /**
- * Potongan skema (subset OpenAPI) untuk generationConfig.responseSchema Gemini. Field yang null
+ * Potongan skema (subset OpenAPI 3.0) untuk generationConfig.responseSchema Gemini. Field yang null
  * tidak ikut dikirim karena Json di AsistenGemini memakai explicitNulls = false.
+ *
+ * [type] memakai nilai enum Type dari referensi API dalam HURUF BESAR: STRING, NUMBER, INTEGER,
+ * BOOLEAN, ARRAY, OBJECT, NULL. (Huruf kecil "object"/"string" adalah gaya JSON Schema untuk field
+ * lain, responseJsonSchema; tidak dipakai di sini.)
  */
 @Serializable
 data class Skema(
