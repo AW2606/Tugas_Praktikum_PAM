@@ -21,13 +21,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import id.ac.itera.laporkampus.ui.BarisLokasi
 import id.ac.itera.laporkampus.ui.LayarDaftar
 import id.ac.itera.laporkampus.ui.SapaanPelapor
 import id.ac.itera.laporkampus.ui.TombolAksi
 import id.ac.itera.laporkampus.ui.contoh
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi")
 
 @Composable
 @Preview
@@ -40,6 +41,7 @@ fun App() {
             when (layar) {
                 "Sapaan" -> LayarSapaan()
                 "Susunan" -> LayarSusunan()
+                "Lokasi" -> LayarLokasi()
             }
         }
     }
@@ -83,5 +85,18 @@ private fun LayarSusunan() {
     Column {
         PilihanTombol(susunanTersedia, nama) { nama = it }
         LayarDaftar(contoh, susunan)
+    }
+}
+
+@Composable
+private fun LayarLokasi() {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BarisLokasi("GKU 1 R201", "5 menit lalu")
+        BarisLokasi("Perpustakaan", "1 jam lalu")
+        BarisLokasi(
+            "Gedung Kuliah Umum 2, lantai 3, ruang 305 dekat tangga darurat sebelah timur",
+            "kemarin",
+        )
+        BarisLokasi("Labtek 1", "baru saja, lebih dari satu baris pun tetap 1/3 lebar")
     }
 }
