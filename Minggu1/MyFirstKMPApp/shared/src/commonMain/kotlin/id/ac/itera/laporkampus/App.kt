@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import id.ac.itera.laporkampus.ui.SapaanPelapor
+import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
 @Composable
 @Preview
@@ -22,6 +23,7 @@ fun App() {
                 .padding(16.dp),
         ) {
             SapaanPelapor("Adhitya")
+            tampilkanSapaan()
         }
     }
 }
