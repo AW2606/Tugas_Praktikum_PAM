@@ -149,7 +149,12 @@ private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier)
             // key per id: setiap laporan punya DetailViewModel sendiri.
             val vm = viewModel(key = "detail-$id") { DetailViewModel(id) }
             val state by vm.uiState.collectAsState()
-            LayarDetail(state, kembali = { nav.popBackStack() })
+            LayarDetail(
+                state,
+                kembali = { nav.popBackStack() },
+                tandaiDiproses = vm::tandaiDiproses,
+                tandaiSelesai = vm::tandaiSelesai,
+            )
         }
         composable<RuteAsisten> { LayarAsisten() }
         composable<RuteProfil> { LayarProfil() }

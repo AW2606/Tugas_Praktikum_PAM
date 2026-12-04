@@ -1,6 +1,7 @@
 package id.ac.itera.laporkampus.data
 
 import id.ac.itera.laporkampus.model.Laporan
+import id.ac.itera.laporkampus.model.StatusLaporan
 import id.ac.itera.laporkampus.ui.laporanAwal
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,5 +21,10 @@ object PenyimpananLaporan {
             it + Laporan(idBaru, judul, lokasi, null)
         }
         return idBaru
+    }
+
+    /** Mengganti status satu laporan; semua yang mengamati [daftar] langsung menerima versi baru. */
+    fun ubahStatus(id: Int, status: StatusLaporan) {
+        _daftar.update { list -> list.map { if (it.id == id) it.copy(status = status) else it } }
     }
 }

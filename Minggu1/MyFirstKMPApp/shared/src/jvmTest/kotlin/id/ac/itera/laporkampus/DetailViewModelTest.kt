@@ -1,6 +1,8 @@
 package id.ac.itera.laporkampus
 
 import androidx.lifecycle.viewModelScope
+import id.ac.itera.laporkampus.data.PenyimpananLaporan
+import id.ac.itera.laporkampus.model.StatusLaporan
 import id.ac.itera.laporkampus.ui.DetailUiState
 import id.ac.itera.laporkampus.ui.DetailViewModel
 import kotlinx.coroutines.Dispatchers
@@ -50,5 +52,26 @@ class DetailViewModelTest {
     @Test
     fun idTidakAdaMenghasilkanTidakDitemukan() {
         assertEquals(DetailUiState.TidakDitemukan, hasilAkhir(999))
+    }
+
+    @Test
+    fun ubahStatusLangsungTerlihatDiUiState(): Unit = runBlocking {
+        // Laporan baru supaya laporan contoh lain tidak ikut berubah.
+        val id = PenyimpananLaporan.tambah("Pintu macet", "GKU 1")
+        val vm = DetailViewModel(id)
+        try {
+            suspend fun status() = withTimeout(2000) {
+                (vm.uiState.first { it is DetailUiState.Ada } as DetailUiState.Ada).laporan.status
+            }
+            assertEquals(StatusLaporan.Baru, status())
+            vm.tandaiDiproses()
+            assertEquals(StatusLaporan.Diproses("Petugas sarpras"), vm.uiState.value.let { (it as DetailUiState.Ada).laporan.status })
+            vm.tandaiSelesai()
+            assertEquals(StatusLaporan.Selesai("Sudah ditangani"), (vm.uiState.value as DetailUiState.Ada).laporan.status)
+            // Penyimpanannya sendiri juga berubah, bukan hanya layar.
+            assertIs<StatusLaporan.Selesai>(PenyimpananLaporan.daftar.value.first { it.id == id }.status)
+        } finally {
+            vm.viewModelScope.cancel()
+        }
     }
 }
