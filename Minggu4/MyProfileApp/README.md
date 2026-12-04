@@ -1,43 +1,74 @@
-# My Profile App
+# My Profile App — Minggu 4 (State & MVVM)
 
-Aplikasi profil pribadi sederhana berbasis **Kotlin Multiplatform** dan **Compose Multiplatform** yang menampilkan halaman profil tunggal untuk target platform Android dan Desktop.
-
----
-
-## 🧩 Komponen Composable
-
-Aplikasi ini menggunakan 3 komponen `@Composable` utama yang bersifat reusable di file `ProfileComponents.kt`:
-
-1. **`ProfileHeader(name: String, painter: Painter, ...)`**
-   * Menampilkan foto profil berbentuk lingkaran (`CircleShape`) dan nama lengkap pengguna dengan tulisan tebal (`FontWeight.Bold`).
-2. **`InfoItem(icon: ImageVector, label: String, value: String, ...)`**
-   * Menampilkan satu baris informasi kontak/lokasi berupa ikon di sisi kiri, serta label berwarna abu-abu dan nilai teks di sisi kanan. Digunakan untuk menampilkan Email, Phone, dan Location.
-3. **`ProfileCard(name: String, bio: String, email: String, phone: String, location: String, painter: Painter, ...)`**
-   * Membungkus seluruh tampilan profil di dalam sebuah `Card` bersudut tumpul (`RoundedCornerShape(12.dp)`) dan bayangan (`elevation(4.dp)`). Di dalamnya berisi `ProfileHeader`, bio/deskripsi singkat, 3 `InfoItem`, dan tombol `Button("Follow")`.
+Lanjutan aplikasi profil Minggu 3, dibangun dengan **Kotlin Multiplatform** dan **Compose Multiplatform**
+(target Android dan iOS). Di minggu ini tampilan profil tidak lagi memakai data yang ditulis langsung di
+UI: semua state disimpan di ViewModel, form edit dibuat stateless, dan tema gelap/terang diatur dari
+ViewModel.
 
 ---
 
-## 📷 Screenshot
+## ✨ Fitur
+
+### 1. Arsitektur MVVM
+- **`ProfileUiState`** (`ProfileUiState.kt`): data class tak berubah berisi `name`, `bio`, `email`,
+  `phone`, `location`, `isDarkMode`, dan `isEditing`. Nilai awalnya adalah data profil Minggu 3.
+- **`ProfileViewModel`** (`ProfileViewModel.kt`): menyimpan state di `MutableStateFlow` yang **private**
+  dan membukanya sebagai `StateFlow` publik (`uiState`). Fungsi yang tersedia:
+  - `ubahNama`, `ubahBio`, `ubahEmail`, `ubahPhone`, `ubahLocation`
+  - `mulaiEdit`, `simpanEdit`, `batalEdit` (Batal mengembalikan data sebelum edit)
+  - `toggleDarkMode`
+- **`App`** membaca state dengan `vm.uiState.collectAsState()` lalu meneruskannya ke `ProfileCard`.
+
+### 2. State hoisting (edit profil)
+- **`EditProfileForm`** (`EditProfileForm.kt`) bersifat **stateless**: hanya menerima nilai dan lambda
+  `onNameChange`, `onBioChange`, `onEmailChange`, `onPhoneChange`, `onLocationChange`, `onSimpan`, `onBatal`.
+- Kelima isian memakai satu komponen yang sama, **`ProfileTextField`**.
+- Tombol **Edit Profil** di `ProfileCard` membuka form; **Simpan** menyimpan perubahan lewat ViewModel,
+  **Batal** membuang perubahan.
+
+```
+ProfileViewModel ──uiState (turun)──▶ App ──nilai (turun)──▶ EditProfileForm / ProfileCard
+        ▲                                                            │
+        └───────────── ubahXxx / simpanEdit / batalEdit (naik) ──────┘
+```
+
+### 3. Dark mode
+- `MaterialTheme(colorScheme = if (state.isDarkMode) darkColorScheme() else lightColorScheme())`.
+- Status dark mode **hanya** disimpan di ViewModel (`isDarkMode`); layar tidak menyimpannya dengan
+  `remember`. Saklar **Mode gelap** di kanan atas memanggil `vm.toggleDarkMode()`.
+
+### Komponen dari Minggu 3 (masih dipakai)
+`ProfileHeader`, `InfoItem`, dan `ProfileCard` di `ProfileComponents.kt`. `ProfileCard` sekarang
+mendapat parameter `onEditClick` dan tombol **Edit Profil**.
+
+---
+
+## 📷 Tangkapan Layar
+
+| Mode terang | Mode gelap | Form edit |
+|---|---|---|
+| _(tambahkan tangkapan layar mode terang)_ | _(tambahkan tangkapan layar mode gelap)_ | _(tambahkan tangkapan layar form edit)_ |
+
+<!-- Contoh: ![Mode terang](docs/mode-terang.png) -->
+
+---
+
+## 🚀 Cara Menjalankan
+
+Buka folder `Minggu4/MyProfileApp` di Android Studio. Kalau SDK Android belum terdeteksi, buat
+`local.properties` berisi `sdk.dir=<lokasi Android SDK>`.
 
 ### Android
-![Image Alt](https://github.com/AW2606/MyProfileApp/blob/9cd22ef2bcdac01fb5a3c495310f3f0d81d955f4/Dokumentasi.png)
-
-
-
----
-
-## 🚀 Cara Menjalankan Aplikasi
-
-### Android App
-Jalankan perintah Gradle berikut melalui terminal di root project:
 ```bash
 ./gradlew :androidApp:assembleDebug
 ```
-Atau gunakan tombol **Run** dengan konfigurasi `androidApp` di Android Studio.
+Atau pilih run configuration `androidApp` lalu tekan **Run**.
 
-### Desktop (JVM) App
-Jalankan perintah Gradle berikut melalui terminal di root project:
+### iOS
+Buka `iosApp/iosApp.xcodeproj` di Xcode (macOS) lalu jalankan.
+
+### Test
 ```bash
-./gradlew :shared:run
+./gradlew :shared:testAndroidHostTest
 ```
-Atau gunakan run configuration untuk Desktop / JVM dari toolbar Android Studio.
+Menjalankan `ProfileViewModelTest` (data awal, ubah lalu simpan, batal, toggle dark mode).
