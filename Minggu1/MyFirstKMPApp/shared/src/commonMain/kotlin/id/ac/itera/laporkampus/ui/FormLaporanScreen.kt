@@ -16,7 +16,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun FormLaporanScreen(vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() }) {
     val state by vm.uiState.collectAsState()
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        KolomTeks("Judul", state.judul, vm::ubahJudul)
+        KolomTeks("Judul", state.judul, vm::ubahJudul, pesanGalat = state.galatJudul)
         KolomTeks("Lokasi", state.lokasi, vm::ubahLokasi)
         Button(onClick = vm::kirim, enabled = state.bisaKirim) {
             Text(if (state.sedangMengirim) "Mengirim" else "Kirim")

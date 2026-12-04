@@ -8,6 +8,10 @@ data class FormLaporanUiState(
     val sedangMengirim: Boolean = false,
     val pesan: String? = null,
 ) {
+    /** Galat hanya muncul setelah pengguna mulai mengetik, bukan saat kolom masih kosong. */
+    val galatJudul: String?
+        get() = if (judul.isNotEmpty() && judul.trim().length < 3) "Judul minimal 3 huruf" else null
+
     val bisaKirim: Boolean
-        get() = !sedangMengirim && judul.isNotBlank() && lokasi.isNotBlank()
+        get() = !sedangMengirim && judul.trim().length >= 3 && lokasi.isNotBlank()
 }
