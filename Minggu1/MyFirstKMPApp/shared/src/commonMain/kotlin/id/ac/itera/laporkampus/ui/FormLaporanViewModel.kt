@@ -7,7 +7,12 @@ import id.ac.itera.laporkampus.data.Sumber
 import id.ac.itera.laporkampus.data.SumberLaporanJaringan
 import id.ac.itera.laporkampus.data.pesanUntuk
 import id.ac.itera.laporkampus.model.Laporan
+import id.ac.itera.laporkampus.db.DrafQueries
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,12 +24,33 @@ import kotlinx.coroutines.launch
  * yang sama plus id baru, jadi laporan baru tidak muncul di daftar dari server setelah dimuat ulang.
  * Agar layar Detail tetap bisa membukanya, balasan server disimpan ke PenyimpananLaporan (lokal).
  */
+@OptIn(FlowPreview::class)
 class FormLaporanViewModel(
+    private val draf: DrafQueries,
     private val sumber: Sumber<Laporan> = SumberLaporanJaringan(),
 ) : ViewModel() {
     // Hanya ViewModel yang boleh menulis; layar cukup membaca uiState.
     private val _uiState = MutableStateFlow(FormLaporanUiState())
     val uiState: StateFlow<FormLaporanUiState> = _uiState.asStateFlow()
+
+    init {
+        // Pulihkan draf terakhir (misalnya setelah aplikasi ditutup di tengah mengisi form).
+        draf.ambilDraf().executeAsOneOrNull()?.let { d ->
+            _uiState.update { it.copy(judul = d.judul, lokasi = d.lokasi) }
+        }
+        // Simpan otomatis 500 ms setelah pengguna berhenti mengetik.
+        viewModelScope.launch {
+            _uiState
+                .map { it.judul to it.lokasi }
+                .distinctUntilChanged()
+                .debounce(500)
+                .collect { (judul, lokasi) ->
+                    // Form kosong (misalnya setelah berhasil terkirim) berarti tidak ada draf:
+                    // hapus, jangan simpan baris kosong.
+                    if (judul.isBlank() && lokasi.isBlank()) draf.hapusDraf() else draf.simpanDraf(judul, lokasi)
+                }
+        }
+    }
 
     fun ubahJudul(t: String) = _uiState.update { it.copy(judul = t.take(40)) }
 
@@ -38,6 +64,7 @@ class FormLaporanViewModel(
             _uiState.value = try {
                 val baru = sumber.kirim(Laporan(0, s.judul.trim(), s.lokasi.trim(), null))
                 PenyimpananLaporan.simpan(baru)
+                draf.hapusDraf()
                 FormLaporanUiState(pesan = PESAN_TERKIRIM, idTerkirim = baru.id)
             } catch (e: CancellationException) {
                 throw e

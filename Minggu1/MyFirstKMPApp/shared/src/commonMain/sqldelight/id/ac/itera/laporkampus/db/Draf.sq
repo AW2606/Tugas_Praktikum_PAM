@@ -1,0 +1,15 @@
+-- Satu baris draf form (id selalu 1), disimpan otomatis supaya isian tidak hilang.
+CREATE TABLE Draf (
+    id INTEGER NOT NULL PRIMARY KEY,
+    judul TEXT NOT NULL,
+    lokasi TEXT NOT NULL
+);
+
+simpanDraf:
+INSERT OR REPLACE INTO Draf VALUES (1, ?, ?);
+
+ambilDraf:
+SELECT * FROM Draf WHERE id = 1;
+
+hapusDraf:
+DELETE FROM Draf;

@@ -37,7 +37,7 @@ class FormKirimTest {
         val gagal = object : Sumber<Laporan> by SumberUji({ emptyList() }) {
             override suspend fun kirim(baru: Laporan): Laporan = throw IOException("putus")
         }
-        val vmGagal = FormLaporanViewModel(gagal)
+        val vmGagal = FormLaporanViewModel(dbUji().drafQueries, gagal)
         isi(vmGagal)
         vmGagal.kirim()
         val s = vmGagal.uiState.value
@@ -53,7 +53,7 @@ class FormKirimTest {
 
     @Test
     fun sumberBerhasilPesanTerkirim() {
-        val vm = FormLaporanViewModel(SumberUji { emptyList() }) // kirim() membalas id 50
+        val vm = FormLaporanViewModel(dbUji().drafQueries, SumberUji { emptyList() }) // kirim() membalas id 50
         isi(vm)
         vm.kirim()
         val s = vm.uiState.value

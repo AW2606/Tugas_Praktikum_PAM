@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import id.ac.itera.laporkampus.data.PenyediaDb
 
 /**
  * @param selesai dipanggil sekali setelah laporan terkirim, dengan id laporan baru. Layar ini tidak
@@ -21,7 +22,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun FormLaporanScreen(
     selesai: (Int) -> Unit,
-    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() },
+    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel(PenyediaDb.db.drafQueries) },
 ) {
     val state by vm.uiState.collectAsState()
     // Navigasi hanya saat BERHASIL terkirim; pesan galat jaringan tetap ditampilkan di form.
