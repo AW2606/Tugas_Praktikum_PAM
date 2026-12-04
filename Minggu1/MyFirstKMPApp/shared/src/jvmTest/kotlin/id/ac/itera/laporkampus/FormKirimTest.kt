@@ -2,8 +2,7 @@ package id.ac.itera.laporkampus
 
 import androidx.lifecycle.viewModelScope
 import id.ac.itera.laporkampus.data.PenyimpananLaporan
-import id.ac.itera.laporkampus.data.Sumber
-import id.ac.itera.laporkampus.model.Laporan
+import id.ac.itera.laporkampus.data.SumberLaporanFake
 import id.ac.itera.laporkampus.ui.FormLaporanViewModel
 import id.ac.itera.laporkampus.ui.PESAN_TERKIRIM
 import kotlinx.coroutines.Dispatchers
@@ -33,10 +32,8 @@ class FormKirimTest {
 
     @Test
     fun sumberGagalFormTidakSelesaiDanIsiTetap() {
-        // Sumber yang kirim()-nya selalu gagal seperti saat internet putus.
-        val gagal = object : Sumber<Laporan> by SumberUji({ emptyList() }) {
-            override suspend fun kirim(baru: Laporan): Laporan = throw IOException("putus")
-        }
+        // Sumber yang selalu gagal seperti saat internet putus.
+        val gagal = SumberLaporanFake(gagal = IOException("putus"))
         val vmGagal = FormLaporanViewModel(dbUji().drafQueries, gagal)
         isi(vmGagal)
         vmGagal.kirim()
@@ -53,22 +50,22 @@ class FormKirimTest {
 
     @Test
     fun sumberBerhasilPesanTerkirim() {
-        val vm = FormLaporanViewModel(dbUji().drafQueries, SumberUji { emptyList() }) // kirim() membalas id 50
+        val vm = FormLaporanViewModel(dbUji().drafQueries, SumberLaporanFake()) // kirim() membalas id 104 (id terbesar + 1)
         isi(vm)
         vm.kirim()
         val s = vm.uiState.value
         assertEquals(PESAN_TERKIRIM, s.pesan)
         assertTrue(s.terkirim)
-        assertEquals(50, s.idTerkirim)
+        assertEquals(104, s.idTerkirim)
         assertEquals("", s.judul, "form dikosongkan setelah berhasil")
         // Balasan server ikut disimpan lokal supaya Detail bisa membukanya.
-        assertEquals("Kipas berisik", PenyimpananLaporan.daftar.value.first { it.id == 50 }.judul)
+        assertEquals("Kipas berisik", PenyimpananLaporan.daftar.value.first { it.id == 104 }.judul)
         vm.viewModelScope.cancel()
     }
 
     @Test
     fun fotoBuktiOpsional() {
-        val vm = FormLaporanViewModel(dbUji().drafQueries, SumberUji { emptyList() })
+        val vm = FormLaporanViewModel(dbUji().drafQueries, SumberLaporanFake())
         isi(vm)
         // Tanpa foto pun tombol Kirim aktif.
         assertFalse(vm.uiState.value.adaFotoBukti)
