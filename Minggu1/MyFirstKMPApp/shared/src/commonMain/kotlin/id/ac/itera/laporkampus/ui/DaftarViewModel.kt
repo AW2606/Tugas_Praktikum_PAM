@@ -26,7 +26,8 @@ class DaftarViewModel(
         viewModelScope.launch {
             _uiState.value = DaftarUiState.Memuat
             _uiState.value = try {
-                DaftarUiState.Berhasil(sumber.semua())
+                val semua = sumber.semua()
+                if (semua.isEmpty()) DaftarUiState.Kosong else DaftarUiState.Berhasil(semua)
             } catch (e: CancellationException) {
                 throw e // pembatalan bukan kegagalan; teruskan supaya coroutine berhenti dengan benar
             } catch (e: Exception) {

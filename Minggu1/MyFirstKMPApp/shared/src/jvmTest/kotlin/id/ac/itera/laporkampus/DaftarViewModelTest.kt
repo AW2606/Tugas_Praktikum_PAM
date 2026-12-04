@@ -55,4 +55,11 @@ class DaftarViewModelTest {
         assertEquals(2, sumber.jumlahPanggilSemua)
         vm.viewModelScope.cancel()
     }
+
+    @Test
+    fun daftarKosongMenjadiKosong() {
+        val vm = DaftarViewModel(SumberUji { emptyList() })
+        assertEquals(DaftarUiState.Kosong, vm.uiState.value)
+        vm.viewModelScope.cancel()
+    }
 }

@@ -51,10 +51,22 @@ fun DaftarScreen(
             OutlinedButton(onClick = bukaDetailTidakAda) { Text("Buka detail 999") }
             OutlinedButton(onClick = bukaDemoString) { Text("Rute string") }
         }
+        // TANTANGAN P6 3.4: setelah menambah DaftarUiState.Kosong, sebelum cabang di bawah ditambah,
+        // compiler menolak when ini:
+        //   e: DaftarScreen.kt:54:9 'when' expression must be exhaustive. Add the 'Kosong' branch or an 'else' branch.
+        // Karena DaftarUiState sealed, compiler tahu semua kemungkinannya dan memaksa setiap
+        // keadaan baru ditangani. (Memakai else justru menyembunyikan keadaan baru seperti ini.)
         when (val s = state) {
             DaftarUiState.Memuat -> CircularProgressIndicator(Modifier.padding(16.dp))
             is DaftarUiState.Berhasil -> DaftarKartu(s.laporan, bukaDetail)
             is DaftarUiState.Gagal -> PesanGagal(s.pesan, vm::muat)
+            DaftarUiState.Kosong -> Column(
+                Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("Belum ada laporan")
+                Button(onClick = bukaForm) { Text("Lapor") }
+            }
         }
     }
 }
