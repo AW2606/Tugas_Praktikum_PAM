@@ -82,6 +82,11 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
+            // runComposeUiTest (UI test multiplatform) dari Compose Multiplatform.
+            implementation(libs.compose.uiTest)
+            // Tidak perlu compose.desktop.currentOs di jvmTest: sejak Compose 1.13 (currentOs
+            // deprecated) artefak desktop sudah membawa binary Skiko semua OS, dan uji coba
+            // runComposeUiTest di jvmTest lulus tanpa dependensi tambahan.
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
