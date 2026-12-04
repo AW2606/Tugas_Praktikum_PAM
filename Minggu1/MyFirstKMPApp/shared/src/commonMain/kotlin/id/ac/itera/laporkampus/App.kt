@@ -69,9 +69,15 @@ import id.ac.itera.laporkampus.ui.LayarDetail
 import id.ac.itera.laporkampus.ui.AsistenViewModel
 import id.ac.itera.laporkampus.ui.keRuteForm
 import id.ac.itera.laporkampus.ai.AsistenPalsu
-import id.ac.itera.laporkampus.ai.AsistenGemini
+import id.ac.itera.laporkampus.ai.AsistenLaporan
+import id.ac.itera.laporkampus.di.dataModule
+import id.ac.itera.laporkampus.di.uiModule
+import org.koin.compose.KoinApplication
+import org.koin.compose.koinInject
+import org.koin.core.module.Module
+import org.koin.dsl.koinConfiguration
+import org.koin.dsl.module
 import id.ac.itera.laporkampus.ai.AsistenGagal
-import id.ac.itera.laporkampus.data.buatClient
 import id.ac.itera.laporkampus.ui.LayarKesalahan
 import id.ac.itera.laporkampus.ui.LayarProfil
 import id.ac.itera.laporkampus.ui.RuteAsisten
@@ -96,18 +102,19 @@ import id.ac.itera.laporkampus.platform.PemberitahuPalsu
 private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember", "Rotasi", "TigaGaya", "Form", "Kesalahan", "MVVM", "Lapor")
 
 /**
- * @param pemberitahu implementasi khusus platform, disuntikkan dari titik masuk (MainActivity,
- * main() desktop, MainViewController iOS). Default PemberitahuPalsu untuk preview.
- * @param kunciGemini kunci Gemini dari titik masuk (BuildConfig Android / local.properties desktop).
- * Kosong = layar Asisten memakai AsistenPalsu ("mode palsu").
+ * @param modulPlatform modul Koin kecil dari titik masuk (MainActivity, main() desktop,
+ * MainViewController iOS) berisi DriverFactory, Pemberitahu, dan KunciGemini.
+ * Bersama dataModule dan uiModule dipasang lewat KoinApplication.
  */
 @Composable
 @Preview
-fun App(pemberitahu: Pemberitahu = PemberitahuPalsu(), kunciGemini: String = "") {
-    MaterialTheme {
-        val nav = rememberNavController()
-        Scaffold(bottomBar = { MenuBawah(nav) }) { padding ->
-            NavigasiUtama(nav, pemberitahu, kunciGemini, Modifier.padding(padding))
+fun App(modulPlatform: Module = module { single<Pemberitahu> { PemberitahuPalsu() } }) {
+    KoinApplication(configuration = koinConfiguration { modules(modulPlatform, dataModule, uiModule) }) {
+        MaterialTheme {
+            val nav = rememberNavController()
+            Scaffold(bottomBar = { MenuBawah(nav) }) { padding ->
+                NavigasiUtama(nav, Modifier.padding(padding))
+            }
         }
     }
 }
@@ -142,17 +149,15 @@ private fun MenuBawah(nav: NavHostController) {
 
 /** NavHost menggantikan if/when: setiap layar adalah satu tujuan bertipe dari Rute.kt. */
 @Composable
-private fun NavigasiUtama(
-    nav: NavHostController,
-    pemberitahu: Pemberitahu,
-    kunciGemini: String,
-    modifier: Modifier = Modifier,
-) {
+private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier) {
+    // Sementara (P10 3.1): dependensi diambil dari Koin; ViewModel masih dibuat manual (3.2: koinViewModel).
+    val pemberitahu = koinInject<Pemberitahu>()
+    val asisten = koinInject<AsistenLaporan>()
     NavHost(nav, startDestination = RuteBeranda, modifier = modifier) {
         composable<RuteBeranda> {
             // Offline-first: daftar dibaca dari database (PenyediaDb), server hanya menyegarkan isinya.
             DaftarScreen(
-                vm = viewModel { DaftarViewModel(SumberLaporanOffline(PenyediaDb.db)) },
+                vm = viewModel { DaftarViewModel(SumberLaporanOffline(PenyediaDb.db)) }, // sementara
                 bukaDetail = { nav.navigate(RuteDetail(it.id)) },
                 bukaForm = { nav.navigate(RuteForm()) },
                 bukaLatihan = { nav.navigate(RuteLatihan) },
@@ -183,14 +188,14 @@ private fun NavigasiUtama(
             )
         }
         composable<RuteAsisten> {
-            val modePalsu = kunciGemini.isBlank()
+            val modePalsu = asisten is AsistenPalsu
             // Saklar debug: AsistenGagal untuk menunjukkan keadaan Gagal di emulator/desktop.
             // key berbeda = ViewModel berbeda, jadi mematikan saklar kembali ke asisten biasa.
             var simulasiGagal by rememberSaveable { mutableStateOf(false) }
             val vm = if (simulasiGagal) {
                 viewModel(key = "asisten-gagal") { AsistenViewModel(AsistenGagal()) }
             } else {
-                viewModel { AsistenViewModel(if (modePalsu) AsistenPalsu() else AsistenGemini(buatClient(), kunciGemini)) }
+                viewModel { AsistenViewModel(asisten) }
             }
             // Pakai hanya MENGISI form (tidak mengirim); pelapor tetap menekan Kirim sendiri.
             LayarAsisten(

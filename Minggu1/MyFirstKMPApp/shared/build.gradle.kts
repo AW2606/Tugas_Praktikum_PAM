@@ -77,6 +77,11 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.sqldelight.coroutines.extensions)
+            // Koin (DI). koin-core sebagai api: titik masuk (androidApp/desktopApp) membuat modul
+            // platform kecil dengan DSL module { } lalu meneruskannya ke App().
+            api(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
