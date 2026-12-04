@@ -10,3 +10,6 @@ val contoh = listOf(
 )
 
 val contoh200 = (1..200).map { Laporan(it, "Laporan ke-$it", "Gedung ${it % 10}", null) }
+
+/** Isi awal PenyimpananLaporan: data contoh ditambah laporan #7 untuk uji "Detail 7". */
+val laporanAwal = contoh + Laporan(7, "Lampu koridor mati", "Labtek 3 lantai 2", null)

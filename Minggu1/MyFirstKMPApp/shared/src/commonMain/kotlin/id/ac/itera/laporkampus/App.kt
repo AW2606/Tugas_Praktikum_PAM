@@ -16,6 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -27,6 +28,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import id.ac.itera.laporkampus.data.PenyimpananLaporan
 import id.ac.itera.laporkampus.model.belumSelesaiTerbaru
 import id.ac.itera.laporkampus.ui.BarisLokasi
@@ -40,8 +45,15 @@ import id.ac.itera.laporkampus.ui.FormRotasi
 import id.ac.itera.laporkampus.ui.FotoLaporan
 import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
 import id.ac.itera.laporkampus.ui.KartuLaporan
+import id.ac.itera.laporkampus.ui.LayarBeranda
 import id.ac.itera.laporkampus.ui.LayarDaftar
 import id.ac.itera.laporkampus.ui.LayarKesalahan
+import id.ac.itera.laporkampus.ui.RuteAsisten
+import id.ac.itera.laporkampus.ui.RuteBeranda
+import id.ac.itera.laporkampus.ui.RuteDetail
+import id.ac.itera.laporkampus.ui.RuteForm
+import id.ac.itera.laporkampus.ui.RuteLatihan
+import id.ac.itera.laporkampus.ui.RuteProfil
 import id.ac.itera.laporkampus.ui.SapaanPelapor
 import id.ac.itera.laporkampus.ui.TigaGayaState
 import id.ac.itera.laporkampus.ui.TombolAksi
@@ -57,29 +69,68 @@ private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifie
 @Preview
 fun App() {
     MaterialTheme {
-        // rememberSaveable: tab aktif tetap sama setelah layar diputar di Android (lihat tab "Rotasi").
-        var layar by rememberSaveable { mutableStateOf(daftarLayar.last()) }
-        Column(Modifier.safeContentPadding().fillMaxSize()) {
-            PilihanTombol(daftarLayar, layar) { layar = it }
-            HorizontalDivider()
-            when (layar) {
-                "Sapaan" -> LayarSapaan()
-                "Susunan" -> LayarSusunan()
-                "Lokasi" -> LayarLokasi()
-                "Foto" -> LayarFoto()
-                "Modifier" -> UrutanModifier()
-                "Kartu" -> LayarKartu()
-                "Daftar" -> LayarDaftar(belumSelesaiTerbaru(contoh))
-                "200" -> Layar200()
-                "Variabel" -> FormLaporanVariabelBiasa()
-                "Remember" -> LayarRemember()
-                "Rotasi" -> FormRotasi()
-                "TigaGaya" -> TigaGayaState()
-                "Form" -> FormLaporan()
-                "Kesalahan" -> LayarKesalahan()
-                "MVVM" -> FormLaporanScreen()
-                "Lapor" -> LayarLapor()
+        Surface(Modifier.fillMaxSize()) {
+            NavigasiUtama(Modifier.safeContentPadding())
+        }
+    }
+}
+
+/** NavHost menggantikan if/when: setiap layar adalah satu tujuan bertipe dari Rute.kt. */
+@Composable
+private fun NavigasiUtama(modifier: Modifier = Modifier) {
+    val nav = rememberNavController()
+    NavHost(nav, startDestination = RuteBeranda, modifier = modifier) {
+        composable<RuteBeranda> {
+            val daftar by PenyimpananLaporan.daftar.collectAsState()
+            LayarBeranda(
+                daftar = daftar,
+                bukaDetail = { nav.navigate(RuteDetail(it.id)) },
+                lapor = { nav.navigate(RuteForm) },
+                bukaLatihan = { nav.navigate(RuteLatihan) },
+            )
+        }
+        composable<RuteForm> { FormLaporanScreen() }
+        composable<RuteDetail> {
+            val id = it.toRoute<RuteDetail>().id
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Detail laporan #$id")
+                Button(onClick = { nav.popBackStack() }) { Text("Kembali") }
             }
+        }
+        composable<RuteAsisten> { Text("Asisten") }
+        composable<RuteProfil> { Text("Profil") }
+        composable<RuteLatihan> { LayarLatihan() }
+    }
+}
+
+/**
+ * Menu latihan Pertemuan 3-4 (dulu isi App()). Dipertahankan utuh sebagai satu tujuan navigasi
+ * (RuteLatihan, tombol "Latihan" di Beranda) supaya semua layar demo lama tetap bisa dibuka.
+ */
+@Composable
+fun LayarLatihan() {
+    // rememberSaveable: tab aktif tetap sama setelah layar diputar di Android (lihat tab "Rotasi").
+    var layar by rememberSaveable { mutableStateOf(daftarLayar.last()) }
+    Column(Modifier.fillMaxSize()) {
+        PilihanTombol(daftarLayar, layar) { layar = it }
+        HorizontalDivider()
+        when (layar) {
+            "Sapaan" -> LayarSapaan()
+            "Susunan" -> LayarSusunan()
+            "Lokasi" -> LayarLokasi()
+            "Foto" -> LayarFoto()
+            "Modifier" -> UrutanModifier()
+            "Kartu" -> LayarKartu()
+            "Daftar" -> LayarDaftar(belumSelesaiTerbaru(contoh))
+            "200" -> Layar200()
+            "Variabel" -> FormLaporanVariabelBiasa()
+            "Remember" -> LayarRemember()
+            "Rotasi" -> FormRotasi()
+            "TigaGaya" -> TigaGayaState()
+            "Form" -> FormLaporan()
+            "Kesalahan" -> LayarKesalahan()
+            "MVVM" -> FormLaporanScreen()
+            "Lapor" -> LayarLapor()
         }
     }
 }
