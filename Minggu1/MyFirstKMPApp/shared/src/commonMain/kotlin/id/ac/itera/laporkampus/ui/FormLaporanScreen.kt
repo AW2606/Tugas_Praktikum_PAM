@@ -32,6 +32,12 @@ fun FormLaporanScreen(
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         KolomTeks("Judul", state.judul, vm::ubahJudul, pesanGalat = state.galatJudul)
         KolomTeks("Lokasi", state.lokasi, vm::ubahLokasi)
+        // Foto bukti opsional; laporan tetap bisa dikirim tanpa foto.
+        TombolFoto(onFoto = vm::aturFoto)
+        Text(
+            state.ukuranFoto?.let { "Ada foto bukti (${(it + 1023) / 1024} KB)" } ?: "Belum ada foto bukti",
+            color = Color.Gray,
+        )
         Button(onClick = vm::kirim, enabled = state.bisaKirim) {
             Text(if (state.sedangMengirim) "Mengirim" else "Kirim")
         }

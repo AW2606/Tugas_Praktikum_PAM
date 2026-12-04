@@ -12,7 +12,13 @@ data class FormLaporanUiState(
     val pesan: String? = null,
     /** Id laporan yang baru saja diterima server, supaya layar bisa langsung membuka detailnya. */
     val idTerkirim: Int? = null,
+    /** Ukuran foto bukti dalam byte, atau null bila belum ada foto. Foto tidak diunggah. */
+    val ukuranFoto: Int? = null,
 ) {
+    /** Foto bukti opsional: tidak ikut menentukan bisaKirim. */
+    val adaFotoBukti: Boolean
+        get() = ukuranFoto != null
+
     /** Galat hanya muncul setelah pengguna mulai mengetik, bukan saat kolom masih kosong. */
     val galatJudul: String?
         get() = if (judul.isNotEmpty() && judul.trim().length < 3) "Judul minimal 3 huruf" else null

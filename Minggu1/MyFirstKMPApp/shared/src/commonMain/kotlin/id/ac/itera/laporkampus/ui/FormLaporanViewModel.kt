@@ -56,6 +56,9 @@ class FormLaporanViewModel(
 
     fun ubahLokasi(t: String) = _uiState.update { it.copy(lokasi = t) }
 
+    /** Cukup dicatat ukurannya (belum ada upload); null berarti foto dibuang. */
+    fun aturFoto(foto: ByteArray?) = _uiState.update { it.copy(ukuranFoto = foto?.size) }
+
     fun kirim() {
         val s = _uiState.value
         if (!s.bisaKirim) return

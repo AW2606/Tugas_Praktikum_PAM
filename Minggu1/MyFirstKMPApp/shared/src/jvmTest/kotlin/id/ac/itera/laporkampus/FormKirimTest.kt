@@ -65,4 +65,22 @@ class FormKirimTest {
         assertEquals("Kipas berisik", PenyimpananLaporan.daftar.value.first { it.id == 50 }.judul)
         vm.viewModelScope.cancel()
     }
+
+    @Test
+    fun fotoBuktiOpsional() {
+        val vm = FormLaporanViewModel(dbUji().drafQueries, SumberUji { emptyList() })
+        isi(vm)
+        // Tanpa foto pun tombol Kirim aktif.
+        assertFalse(vm.uiState.value.adaFotoBukti)
+        assertTrue(vm.uiState.value.bisaKirim)
+        // Foto dicatat ukurannya saja.
+        vm.aturFoto(ByteArray(2048))
+        assertTrue(vm.uiState.value.adaFotoBukti)
+        assertEquals(2048, vm.uiState.value.ukuranFoto)
+        // Setelah terkirim, form (termasuk foto) kembali kosong.
+        vm.kirim()
+        assertTrue(vm.uiState.value.terkirim)
+        assertFalse(vm.uiState.value.adaFotoBukti)
+        vm.viewModelScope.cancel()
+    }
 }
