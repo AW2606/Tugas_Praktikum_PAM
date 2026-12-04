@@ -60,7 +60,8 @@ import id.ac.itera.laporkampus.ui.FotoLaporan
 import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
 import id.ac.itera.laporkampus.ui.KartuLaporan
 import id.ac.itera.laporkampus.ui.LayarAsisten
-import id.ac.itera.laporkampus.ui.LayarBeranda
+import id.ac.itera.laporkampus.ui.DaftarScreen
+import id.ac.itera.laporkampus.ui.DaftarViewModel
 import id.ac.itera.laporkampus.ui.LayarDaftar
 import id.ac.itera.laporkampus.ui.LayarDetail
 import id.ac.itera.laporkampus.ui.LayarKesalahan
@@ -128,11 +129,11 @@ private fun MenuBawah(nav: NavHostController) {
 private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier) {
     NavHost(nav, startDestination = RuteBeranda, modifier = modifier) {
         composable<RuteBeranda> {
-            val daftar by PenyimpananLaporan.daftar.collectAsState()
-            LayarBeranda(
-                daftar = daftar,
+            // Daftar dimuat dari server (SumberLaporanJaringan) lewat DaftarViewModel.
+            DaftarScreen(
+                vm = viewModel { DaftarViewModel() },
                 bukaDetail = { nav.navigate(RuteDetail(it.id)) },
-                lapor = { nav.navigate(RuteForm) },
+                bukaForm = { nav.navigate(RuteForm) },
                 bukaLatihan = { nav.navigate(RuteLatihan) },
                 bukaDetailTidakAda = { nav.navigate(RuteDetail(999)) },
                 bukaDemoString = { nav.navigate(RuteDemoString) },
