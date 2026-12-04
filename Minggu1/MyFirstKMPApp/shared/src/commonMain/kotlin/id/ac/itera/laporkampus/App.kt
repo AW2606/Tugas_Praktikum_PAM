@@ -24,6 +24,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import id.ac.itera.laporkampus.model.belumSelesaiTerbaru
 import id.ac.itera.laporkampus.ui.BarisLokasi
+import id.ac.itera.laporkampus.ui.DaftarPakaiColumn
+import id.ac.itera.laporkampus.ui.DaftarPakaiLazyColumn
 import id.ac.itera.laporkampus.ui.FotoLaporan
 import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
 import id.ac.itera.laporkampus.ui.KartuLaporan
@@ -32,9 +34,11 @@ import id.ac.itera.laporkampus.ui.SapaanPelapor
 import id.ac.itera.laporkampus.ui.TombolAksi
 import id.ac.itera.laporkampus.ui.UrutanModifier
 import id.ac.itera.laporkampus.ui.contoh
+import id.ac.itera.laporkampus.ui.contoh200
+import id.ac.itera.laporkampus.ui.jumlahKartuDigambar
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200")
 
 @Composable
 @Preview
@@ -52,6 +56,7 @@ fun App() {
                 "Modifier" -> UrutanModifier()
                 "Kartu" -> LayarKartu()
                 "Daftar" -> LayarDaftar(belumSelesaiTerbaru(contoh))
+                "200" -> Layar200()
             }
         }
     }
@@ -134,5 +139,23 @@ private fun LayarKartu() {
         KartuLaporan(laporan, ringkas = true)
         Text("onKlik (klik lalu lihat konsol):")
         KartuLaporan(laporan, onKlik = { println("Buka detail ${laporan.id}") })
+    }
+}
+
+@Composable
+private fun Layar200() {
+    val versi = listOf("Column", "LazyColumn")
+    var pilihan by remember { mutableStateOf(versi.first()) }
+    Column {
+        PilihanTombol(versi, pilihan) {
+            // Reset penghitung supaya angka di konsol hanya milik versi yang baru dipilih.
+            jumlahKartuDigambar = 0
+            println("=== Pindah ke $it ===")
+            pilihan = it
+        }
+        when (pilihan) {
+            "Column" -> DaftarPakaiColumn(contoh200)
+            else -> DaftarPakaiLazyColumn(contoh200)
+        }
     }
 }

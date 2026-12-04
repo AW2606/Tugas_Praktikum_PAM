@@ -15,12 +15,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.ac.itera.laporkampus.model.Laporan
 
+/** Penghitung sederhana: berapa kali KartuLaporan benar-benar dikomposisi (digambar). */
+var jumlahKartuDigambar = 0
+
 @Composable
 fun KartuLaporan(
     laporan: Laporan,
     ringkas: Boolean = false,
     onKlik: () -> Unit = {},
 ) {
+    jumlahKartuDigambar++
+    println("Gambar kartu #${laporan.id} (total digambar: $jumlahKartuDigambar)")
     Card(
         Modifier.fillMaxWidth().clickable { onKlik() },
         elevation = CardDefaults.cardElevation(2.dp),
