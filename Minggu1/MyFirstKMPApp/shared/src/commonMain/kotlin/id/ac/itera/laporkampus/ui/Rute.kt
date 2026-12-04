@@ -11,6 +11,16 @@ object RuteBeranda
 @Serializable
 object RuteForm
 
+// PERCOBAAN P5 1.4: kalau @Serializable di bawah ini dihapus, proyek TETAP lolos compile, tetapi
+// aplikasi crash saat dijalankan (desktop), tepat ketika NavHost membangun graf di
+// composable<RuteDetail> (NavDestinationBuilder.<init>), sebelum layar pertama tampil:
+//
+//   kotlinx.serialization.SerializationException: Serializer for class 'RuteDetail' is not found.
+//   Please ensure that class is marked as '@Serializable' and that the serialization compiler plugin is applied.
+//
+// Penyebab: Navigation memakai serializer yang dibuat plugin kotlinx.serialization untuk mengubah
+// rute bertipe menjadi alamat (pola rute "…RuteDetail/{id}" beserta tipe argumennya) dan
+// sebaliknya untuk toRoute(). Tanpa @Serializable, plugin tidak membuat serializer itu.
 @Serializable
 data class RuteDetail(val id: Int)
 
