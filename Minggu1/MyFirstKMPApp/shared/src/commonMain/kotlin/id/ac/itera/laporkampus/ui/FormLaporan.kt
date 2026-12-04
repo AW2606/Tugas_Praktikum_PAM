@@ -1,5 +1,6 @@
 package id.ac.itera.laporkampus.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -33,17 +34,21 @@ fun FormLaporanVariabelBiasa() {
     }
 }
 
-/** BENAR: state disimpan dengan remember { mutableStateOf("") }, jadi bertahan antar-recomposition. */
+/**
+ * BENAR: state disimpan dengan remember { mutableStateOf("") }, jadi bertahan antar-recomposition.
+ * FormLaporan adalah pemilik state; KolomTeks hanya menerima nilai dan melaporkan perubahan.
+ */
 @Composable
 fun FormLaporan() {
     var judul by remember { mutableStateOf("") }
-    Column(Modifier.padding(16.dp)) {
-        TextField(
-            value = judul,
-            onValueChange = { judul = it },
-            label = { Text("Judul") },
-        )
+    var lokasi by remember { mutableStateOf("") }
+    var deskripsi by remember { mutableStateOf("") }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        KolomTeks("Judul", judul, { judul = it })
+        KolomTeks("Lokasi", lokasi, { lokasi = it })
+        KolomTeks("Deskripsi", deskripsi, { deskripsi = it })
         Text("${judul.length} dari 40 karakter")
+        Text("$judul di $lokasi")
     }
 }
 

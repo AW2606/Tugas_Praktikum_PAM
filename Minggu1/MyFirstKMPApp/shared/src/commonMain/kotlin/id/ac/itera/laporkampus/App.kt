@@ -44,7 +44,7 @@ import id.ac.itera.laporkampus.ui.contoh200
 import id.ac.itera.laporkampus.ui.jumlahKartuDigambar
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember", "Rotasi", "TigaGaya")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember", "Rotasi", "TigaGaya", "Form")
 
 @Composable
 @Preview
@@ -68,6 +68,7 @@ fun App() {
                 "Remember" -> LayarRemember()
                 "Rotasi" -> FormRotasi()
                 "TigaGaya" -> TigaGayaState()
+                "Form" -> FormLaporan()
             }
         }
     }
