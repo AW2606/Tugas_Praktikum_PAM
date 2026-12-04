@@ -1,31 +1,87 @@
 package id.ac.itera.laporkampus
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import id.ac.itera.laporkampus.ui.LayarDaftar
 import id.ac.itera.laporkampus.ui.SapaanPelapor
 import id.ac.itera.laporkampus.ui.TombolAksi
+import id.ac.itera.laporkampus.ui.contoh
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
+
+private val daftarLayar = listOf("Sapaan", "Susunan")
 
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
-        Column(
-            modifier = Modifier
-                .safeContentPadding()
-                .fillMaxSize()
-                .padding(16.dp),
-        ) {
-            SapaanPelapor("Adhitya")
-            tampilkanSapaan()
-            TombolAksi()
+        var layar by remember { mutableStateOf(daftarLayar.last()) }
+        Column(Modifier.safeContentPadding().fillMaxSize()) {
+            PilihanTombol(daftarLayar, layar) { layar = it }
+            HorizontalDivider()
+            when (layar) {
+                "Sapaan" -> LayarSapaan()
+                "Susunan" -> LayarSusunan()
+            }
         }
+    }
+}
+
+/** Deretan tombol kecil; yang terpilih memakai Button, sisanya OutlinedButton. */
+@Composable
+private fun PilihanTombol(pilihan: List<String>, terpilih: String, onPilih: (String) -> Unit) {
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()).padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        pilihan.forEach { nama ->
+            if (nama == terpilih) {
+                Button(onClick = { onPilih(nama) }) { Text(nama) }
+            } else {
+                OutlinedButton(onClick = { onPilih(nama) }) { Text(nama) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LayarSapaan() {
+    Column(Modifier.padding(16.dp)) {
+        SapaanPelapor("Adhitya")
+        tampilkanSapaan()
+        TombolAksi()
+    }
+}
+
+@Composable
+private fun LayarSusunan() {
+    val susunanTersedia = listOf("spacedBy", "SpaceBetween", "Center")
+    var nama by remember { mutableStateOf(susunanTersedia.first()) }
+    val susunan = when (nama) {
+        "SpaceBetween" -> Arrangement.SpaceBetween
+        "Center" -> Arrangement.Center
+        else -> Arrangement.spacedBy(12.dp)
+    }
+    Column {
+        PilihanTombol(susunanTersedia, nama) { nama = it }
+        LayarDaftar(contoh, susunan)
     }
 }
