@@ -32,11 +32,13 @@ import id.ac.itera.laporkampus.ai.SaranLaporan
  * Saran hanya USULAN: semua nilai bisa diubah, dan "Pakai" hanya mengisi form laporan (tidak mengirim).
  *
  * @param pakai dipanggil dengan deskripsi dan saran yang sudah (mungkin) diedit pengguna.
+ * @param modePalsu true bila kunci Gemini tidak tersedia dan AsistenPalsu yang dipakai.
  */
 @Composable
 fun LayarAsisten(
     vm: AsistenViewModel,
     pakai: (deskripsi: String, saran: SaranLaporan) -> Unit,
+    modePalsu: Boolean = false,
 ) {
     val state by vm.ui.collectAsState()
     // rememberSaveable: deskripsi tetap ada saat pindah tab, rotasi, dan saat saran gagal.
@@ -48,6 +50,7 @@ fun LayarAsisten(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("Asisten", fontSize = 28.sp)
+        if (modePalsu) Text("mode palsu (kunci Gemini tidak tersedia)", color = Color.Gray, fontSize = 12.sp)
         Text("Ceritakan kerusakannya, asisten menyarankan kategori, gedung, dan urgensi.", color = Color.Gray)
         KolomTeks("Deskripsi kerusakan", deskripsi, { deskripsi = it })
         Button(onClick = { vm.minta(deskripsi) }, enabled = !memuat && deskripsi.isNotBlank()) {

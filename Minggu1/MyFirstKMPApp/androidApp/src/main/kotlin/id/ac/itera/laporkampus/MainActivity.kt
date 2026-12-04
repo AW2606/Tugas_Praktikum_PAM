@@ -28,7 +28,8 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            App(pemberitahu)
+            // Kunci dari local.properties lewat BuildConfig (lihat androidApp/build.gradle.kts).
+            App(pemberitahu, kunciGemini = BuildConfig.GEMINI_API_KEY)
         }
     }
 }

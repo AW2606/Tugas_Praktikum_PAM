@@ -1,4 +1,11 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+
+// local.properties TIDAK di-commit (.gitignore). Kalau properti kuncinya tidak ada, nilainya ""
+// dan layar Asisten otomatis memakai AsistenPalsu.
+val lokal = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+}
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -33,6 +40,7 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "GEMINI_API_KEY", "\"${lokal.getProperty("GEMINI_API_KEY", "")}\"")
     }
     packaging {
         resources {
@@ -54,5 +62,6 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }

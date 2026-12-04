@@ -69,6 +69,8 @@ import id.ac.itera.laporkampus.ui.LayarDetail
 import id.ac.itera.laporkampus.ui.AsistenViewModel
 import id.ac.itera.laporkampus.ui.keRuteForm
 import id.ac.itera.laporkampus.ai.AsistenPalsu
+import id.ac.itera.laporkampus.ai.AsistenGemini
+import id.ac.itera.laporkampus.data.buatClient
 import id.ac.itera.laporkampus.ui.LayarKesalahan
 import id.ac.itera.laporkampus.ui.LayarProfil
 import id.ac.itera.laporkampus.ui.RuteAsisten
@@ -95,14 +97,16 @@ private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifie
 /**
  * @param pemberitahu implementasi khusus platform, disuntikkan dari titik masuk (MainActivity,
  * main() desktop, MainViewController iOS). Default PemberitahuPalsu untuk preview.
+ * @param kunciGemini kunci Gemini dari titik masuk (BuildConfig Android / local.properties desktop).
+ * Kosong = layar Asisten memakai AsistenPalsu ("mode palsu").
  */
 @Composable
 @Preview
-fun App(pemberitahu: Pemberitahu = PemberitahuPalsu()) {
+fun App(pemberitahu: Pemberitahu = PemberitahuPalsu(), kunciGemini: String = "") {
     MaterialTheme {
         val nav = rememberNavController()
         Scaffold(bottomBar = { MenuBawah(nav) }) { padding ->
-            NavigasiUtama(nav, pemberitahu, Modifier.padding(padding))
+            NavigasiUtama(nav, pemberitahu, kunciGemini, Modifier.padding(padding))
         }
     }
 }
@@ -137,7 +141,12 @@ private fun MenuBawah(nav: NavHostController) {
 
 /** NavHost menggantikan if/when: setiap layar adalah satu tujuan bertipe dari Rute.kt. */
 @Composable
-private fun NavigasiUtama(nav: NavHostController, pemberitahu: Pemberitahu, modifier: Modifier = Modifier) {
+private fun NavigasiUtama(
+    nav: NavHostController,
+    pemberitahu: Pemberitahu,
+    kunciGemini: String,
+    modifier: Modifier = Modifier,
+) {
     NavHost(nav, startDestination = RuteBeranda, modifier = modifier) {
         composable<RuteBeranda> {
             // Offline-first: daftar dibaca dari database (PenyediaDb), server hanya menyegarkan isinya.
@@ -173,9 +182,10 @@ private fun NavigasiUtama(nav: NavHostController, pemberitahu: Pemberitahu, modi
             )
         }
         composable<RuteAsisten> {
-            val vm = viewModel { AsistenViewModel(AsistenPalsu()) }
+            val modePalsu = kunciGemini.isBlank()
+            val vm = viewModel { AsistenViewModel(if (modePalsu) AsistenPalsu() else AsistenGemini(buatClient(), kunciGemini)) }
             // Pakai hanya MENGISI form (tidak mengirim); pelapor tetap menekan Kirim sendiri.
-            LayarAsisten(vm, pakai = { deskripsi, saran -> nav.navigate(saran.keRuteForm(deskripsi)) })
+            LayarAsisten(vm, modePalsu = modePalsu, pakai = { deskripsi, saran -> nav.navigate(saran.keRuteForm(deskripsi)) })
         }
         composable<RuteProfil> { LayarProfil() }
         composable<RuteLatihan> { LayarLatihan() }
