@@ -93,6 +93,10 @@ kotlin {
             // deprecated) artefak desktop sudah membawa binary Skiko semua OS, dan uji coba
             // runComposeUiTest di jvmTest lulus tanpa dependensi tambahan.
         }
+        jvmTest.dependencies {
+            // koin-test: startKoin/stopKoin di test dan Module.verify() (hanya JVM).
+            implementation(libs.koin.test)
+        }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
         }
