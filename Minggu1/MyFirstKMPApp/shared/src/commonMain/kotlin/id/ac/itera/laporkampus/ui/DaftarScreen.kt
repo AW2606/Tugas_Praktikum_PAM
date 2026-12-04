@@ -12,12 +12,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -25,7 +26,8 @@ import androidx.compose.ui.unit.sp
 import id.ac.itera.laporkampus.model.Laporan
 
 /**
- * Beranda: daftar laporan dari server dengan tiga keadaan (Memuat, Berhasil, Gagal).
+ * Beranda (offline-first): selalu menampilkan daftar dari database lokal. Bila penyegaran dari
+ * server gagal, tampil pesan kecil + tombol Coba lagi, tetapi daftar terakhir tetap terlihat.
  * Tidak tahu soal NavController; navigasi dilakukan lewat lambda.
  */
 @Composable
@@ -39,7 +41,8 @@ fun DaftarScreen(
     /** Membuka demo rute string (P5 3.4). */
     bukaDemoString: () -> Unit = {},
 ) {
-    val state by vm.uiState.collectAsState()
+    val laporan by vm.laporan.collectAsState()
+    val pesan by vm.pesan.collectAsState()
     Column(Modifier.fillMaxSize()) {
         Text("LaporKampus", fontSize = 28.sp, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
         Row(
@@ -51,22 +54,23 @@ fun DaftarScreen(
             OutlinedButton(onClick = bukaDetailTidakAda) { Text("Buka detail 999") }
             OutlinedButton(onClick = bukaDemoString) { Text("Rute string") }
         }
-        // TANTANGAN P6 3.4: setelah menambah DaftarUiState.Kosong, sebelum cabang di bawah ditambah,
-        // compiler menolak when ini:
-        //   e: DaftarScreen.kt:54:9 'when' expression must be exhaustive. Add the 'Kosong' branch or an 'else' branch.
-        // Karena DaftarUiState sealed, compiler tahu semua kemungkinannya dan memaksa setiap
-        // keadaan baru ditangani. (Memakai else justru menyembunyikan keadaan baru seperti ini.)
-        when (val s = state) {
-            DaftarUiState.Memuat -> CircularProgressIndicator(Modifier.padding(16.dp))
-            is DaftarUiState.Berhasil -> DaftarKartu(s.laporan, bukaDetail)
-            is DaftarUiState.Gagal -> PesanGagal(s.pesan, vm::muat)
-            DaftarUiState.Kosong -> Column(
-                Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+        pesan?.let {
+            Row(
+                Modifier.padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                Text(it, fontSize = 12.sp, color = Color.Gray)
+                TextButton(onClick = vm::segarkan) { Text("Coba lagi") }
+            }
+        }
+        if (laporan.isEmpty()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Belum ada laporan")
                 Button(onClick = bukaForm) { Text("Lapor") }
             }
+        } else {
+            DaftarKartu(laporan, bukaDetail)
         }
     }
 }

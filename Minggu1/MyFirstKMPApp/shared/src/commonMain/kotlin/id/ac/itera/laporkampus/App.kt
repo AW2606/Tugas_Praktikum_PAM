@@ -44,7 +44,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import id.ac.itera.laporkampus.data.PenyediaDb
 import id.ac.itera.laporkampus.data.PenyimpananLaporan
+import id.ac.itera.laporkampus.data.SumberLaporanOffline
 import id.ac.itera.laporkampus.model.belumSelesaiTerbaru
 import id.ac.itera.laporkampus.ui.BarisLokasi
 import id.ac.itera.laporkampus.ui.DaftarPakaiColumn
@@ -129,9 +131,9 @@ private fun MenuBawah(nav: NavHostController) {
 private fun NavigasiUtama(nav: NavHostController, modifier: Modifier = Modifier) {
     NavHost(nav, startDestination = RuteBeranda, modifier = modifier) {
         composable<RuteBeranda> {
-            // Daftar dimuat dari server (SumberLaporanJaringan) lewat DaftarViewModel.
+            // Offline-first: daftar dibaca dari database (PenyediaDb), server hanya menyegarkan isinya.
             DaftarScreen(
-                vm = viewModel { DaftarViewModel() },
+                vm = viewModel { DaftarViewModel(SumberLaporanOffline(PenyediaDb.db)) },
                 bukaDetail = { nav.navigate(RuteDetail(it.id)) },
                 bukaForm = { nav.navigate(RuteForm) },
                 bukaLatihan = { nav.navigate(RuteLatihan) },
