@@ -1,5 +1,6 @@
 package id.ac.itera.laporkampus
 
+import id.ac.itera.laporkampus.data.DrafPalsu
 import id.ac.itera.laporkampus.data.SumberLaporanFake
 import androidx.lifecycle.viewModelScope
 import id.ac.itera.laporkampus.ai.AsistenGagal
@@ -63,7 +64,7 @@ class AsistenViewModelTest {
     @Test
     fun pakaiMengisiFormTanpaMengirim() = runTest {
         val rute = SaranLaporan("AC", "GKU 1", "Tinggi").keRuteForm("AC netes ke meja")
-        val form = FormLaporanViewModel(dbUji().drafQueries, SumberLaporanFake(), awal = rute)
+        val form = FormLaporanViewModel(DrafPalsu(), SumberLaporanFake(), awal = rute)
         val s = form.uiState.value
         assertEquals("AC: AC netes ke meja", s.judul)
         assertEquals("GKU 1", s.lokasi)

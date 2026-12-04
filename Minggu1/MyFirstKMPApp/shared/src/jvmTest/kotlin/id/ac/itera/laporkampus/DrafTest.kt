@@ -1,5 +1,6 @@
 package id.ac.itera.laporkampus
 
+import id.ac.itera.laporkampus.data.PenyimpanDrafDb
 import id.ac.itera.laporkampus.data.SumberLaporanFake
 import androidx.lifecycle.viewModelScope
 import id.ac.itera.laporkampus.ui.FormLaporanViewModel
@@ -28,7 +29,7 @@ class DrafTest {
     @Test
     fun drafTersimpanSetelahMengubahJudul() = runTest {
         val q = dbUji().drafQueries
-        val vm = FormLaporanViewModel(q, SumberLaporanFake())
+        val vm = FormLaporanViewModel(PenyimpanDrafDb(q), SumberLaporanFake())
         vm.ubahJudul("Kipas berisik")
         vm.ubahLokasi("GKU 3")
 
@@ -46,7 +47,7 @@ class DrafTest {
     fun drafDipulihkanSaatFormDibukaLagi() = runTest {
         val q = dbUji().drafQueries
         q.simpanDraf("AC bocor", "GKU 2")
-        val vm = FormLaporanViewModel(q, SumberLaporanFake())
+        val vm = FormLaporanViewModel(PenyimpanDrafDb(q), SumberLaporanFake())
         assertEquals("AC bocor", vm.uiState.value.judul)
         assertEquals("GKU 2", vm.uiState.value.lokasi)
         vm.viewModelScope.cancel()
@@ -55,7 +56,7 @@ class DrafTest {
     @Test
     fun drafTerhapusSetelahKirimBerhasil() = runTest {
         val q = dbUji().drafQueries
-        val vm = FormLaporanViewModel(q, SumberLaporanFake())
+        val vm = FormLaporanViewModel(PenyimpanDrafDb(q), SumberLaporanFake())
         vm.ubahJudul("Kipas berisik")
         vm.ubahLokasi("GKU 3")
         advanceTimeBy(600); runCurrent()

@@ -1,72 +1,36 @@
 package id.ac.itera.laporkampus
 
 import androidx.lifecycle.viewModelScope
-import id.ac.itera.laporkampus.data.PenyimpananLaporan
+import id.ac.itera.laporkampus.data.DrafPalsu
 import id.ac.itera.laporkampus.data.SumberLaporanFake
 import id.ac.itera.laporkampus.ui.FormLaporanViewModel
-import id.ac.itera.laporkampus.ui.PESAN_TERKIRIM
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import java.io.IOException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+/**
+ * Sejak P10 2.2, test kirim berhasil/gagal dipindah ke commonTest/ui/FormLaporanViewModelTest.kt
+ * (memakai SumberLaporanFake + DrafPalsu). Di sini tersisa test foto bukti (P8 3.1).
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FormKirimTest {
     @BeforeTest fun pasangMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
     @AfterTest fun lepasMain() = Dispatchers.resetMain()
 
-    private fun isi(vm: FormLaporanViewModel) {
-        vm.ubahJudul("Kipas berisik")
-        vm.ubahLokasi("GKU 3")
-    }
-
-    @Test
-    fun sumberGagalFormTidakSelesaiDanIsiTetap() {
-        // Sumber yang selalu gagal seperti saat internet putus.
-        val gagal = SumberLaporanFake(gagal = IOException("putus"))
-        val vmGagal = FormLaporanViewModel(dbUji().drafQueries, gagal)
-        isi(vmGagal)
-        vmGagal.kirim()
-        val s = vmGagal.uiState.value
-        assertEquals("Tidak bisa terhubung. Periksa internet.", s.pesan)
-        assertFalse(s.terkirim, "form tidak boleh selesai saat gagal")
-        assertNull(s.idTerkirim)
-        assertEquals("Kipas berisik", s.judul)
-        assertEquals("GKU 3", s.lokasi)
-        assertFalse(s.sedangMengirim)
-        assertTrue(s.bisaKirim, "bisa langsung kirim ulang")
-        vmGagal.viewModelScope.cancel()
-    }
-
-    @Test
-    fun sumberBerhasilPesanTerkirim() {
-        val vm = FormLaporanViewModel(dbUji().drafQueries, SumberLaporanFake()) // kirim() membalas id 104 (id terbesar + 1)
-        isi(vm)
-        vm.kirim()
-        val s = vm.uiState.value
-        assertEquals(PESAN_TERKIRIM, s.pesan)
-        assertTrue(s.terkirim)
-        assertEquals(104, s.idTerkirim)
-        assertEquals("", s.judul, "form dikosongkan setelah berhasil")
-        // Balasan server ikut disimpan lokal supaya Detail bisa membukanya.
-        assertEquals("Kipas berisik", PenyimpananLaporan.daftar.value.first { it.id == 104 }.judul)
-        vm.viewModelScope.cancel()
-    }
-
     @Test
     fun fotoBuktiOpsional() {
-        val vm = FormLaporanViewModel(dbUji().drafQueries, SumberLaporanFake())
-        isi(vm)
+        val vm = FormLaporanViewModel(DrafPalsu(), SumberLaporanFake())
+        vm.ubahJudul("Kipas berisik")
+        vm.ubahLokasi("GKU 3")
         // Tanpa foto pun tombol Kirim aktif.
         assertFalse(vm.uiState.value.adaFotoBukti)
         assertTrue(vm.uiState.value.bisaKirim)

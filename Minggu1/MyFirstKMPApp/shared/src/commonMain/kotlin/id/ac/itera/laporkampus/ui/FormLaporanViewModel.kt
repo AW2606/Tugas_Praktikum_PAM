@@ -7,7 +7,7 @@ import id.ac.itera.laporkampus.data.Sumber
 import id.ac.itera.laporkampus.data.SumberLaporanJaringan
 import id.ac.itera.laporkampus.data.pesanUntuk
 import id.ac.itera.laporkampus.model.Laporan
-import id.ac.itera.laporkampus.db.DrafQueries
+import id.ac.itera.laporkampus.data.PenyimpanDraf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(FlowPreview::class)
 class FormLaporanViewModel(
-    private val draf: DrafQueries,
+    private val draf: PenyimpanDraf,
     private val sumber: Sumber<Laporan> = SumberLaporanJaringan(),
     awal: RuteForm = RuteForm(),
 ) : ViewModel() {
@@ -36,7 +36,7 @@ class FormLaporanViewModel(
 
     init {
         // Pulihkan draf terakhir (misalnya setelah aplikasi ditutup di tengah mengisi form).
-        draf.ambilDraf().executeAsOneOrNull()?.let { d ->
+        draf.ambil()?.let { d ->
             _uiState.update { it.copy(judul = d.judul, lokasi = d.lokasi) }
         }
         // Isian dari Asisten menang atas draf lama. Hanya sekali di sini (ViewModel bertahan saat
@@ -53,7 +53,7 @@ class FormLaporanViewModel(
                 .collect { (judul, lokasi) ->
                     // Form kosong (misalnya setelah berhasil terkirim) berarti tidak ada draf:
                     // hapus, jangan simpan baris kosong.
-                    if (judul.isBlank() && lokasi.isBlank()) draf.hapusDraf() else draf.simpanDraf(judul, lokasi)
+                    if (judul.isBlank() && lokasi.isBlank()) draf.hapus() else draf.simpan(judul, lokasi)
                 }
         }
     }
@@ -73,7 +73,7 @@ class FormLaporanViewModel(
             _uiState.value = try {
                 val baru = sumber.kirim(Laporan(0, s.judul.trim(), s.lokasi.trim(), null))
                 PenyimpananLaporan.simpan(baru)
-                draf.hapusDraf()
+                draf.hapus()
                 FormLaporanUiState(pesan = PESAN_TERKIRIM, idTerkirim = baru.id)
             } catch (e: CancellationException) {
                 throw e
