@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -23,6 +27,42 @@ fun FormLaporanVariabelBiasa() {
                 judul = it
             },
             label = { Text("Judul") },
+        )
+        Text("${judul.length} dari 40 karakter")
+    }
+}
+
+/** BENAR: state disimpan dengan remember { mutableStateOf("") }, jadi bertahan antar-recomposition. */
+@Composable
+fun FormLaporan() {
+    var judul by remember { mutableStateOf("") }
+    Column(Modifier.padding(16.dp)) {
+        TextField(
+            value = judul,
+            onValueChange = { judul = it },
+            label = { Text("Judul") },
+        )
+        Text("${judul.length} dari 40 karakter")
+    }
+}
+
+/**
+ * SALAH: mutableStateOf TANPA remember. Menulis judul memang memicu recomposition, tetapi saat
+ * recomposition baris ini dijalankan lagi dan membuat state BARU berisi "", sehingga ketikan
+ * langsung hilang. IDE (lint Compose "UnrememberedMutableState") biasanya memberi peringatan
+ * "Creating a state object during composition without using remember".
+ */
+@Composable
+fun FormLaporanTanpaRemember() {
+    var judul by mutableStateOf("")
+    Column(Modifier.padding(16.dp)) {
+        TextField(
+            value = judul,
+            onValueChange = {
+                println("tanpa remember: $it")
+                judul = it
+            },
+            label = { Text("Judul (tanpa remember)") },
         )
         Text("${judul.length} dari 40 karakter")
     }

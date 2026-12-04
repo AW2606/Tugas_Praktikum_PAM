@@ -26,6 +26,8 @@ import id.ac.itera.laporkampus.model.belumSelesaiTerbaru
 import id.ac.itera.laporkampus.ui.BarisLokasi
 import id.ac.itera.laporkampus.ui.DaftarPakaiColumn
 import id.ac.itera.laporkampus.ui.DaftarPakaiLazyColumn
+import id.ac.itera.laporkampus.ui.FormLaporan
+import id.ac.itera.laporkampus.ui.FormLaporanTanpaRemember
 import id.ac.itera.laporkampus.ui.FormLaporanVariabelBiasa
 import id.ac.itera.laporkampus.ui.FotoLaporan
 import id.ac.itera.laporkampus.ui.FotoLaporanTertukar
@@ -39,7 +41,7 @@ import id.ac.itera.laporkampus.ui.contoh200
 import id.ac.itera.laporkampus.ui.jumlahKartuDigambar
 import id.ac.itera.laporkampus.ui.tampilkanSapaan
 
-private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel")
+private val daftarLayar = listOf("Sapaan", "Susunan", "Lokasi", "Foto", "Modifier", "Kartu", "Daftar", "200", "Variabel", "Remember")
 
 @Composable
 @Preview
@@ -59,6 +61,7 @@ fun App() {
                 "Daftar" -> LayarDaftar(belumSelesaiTerbaru(contoh))
                 "200" -> Layar200()
                 "Variabel" -> FormLaporanVariabelBiasa()
+                "Remember" -> LayarRemember()
             }
         }
     }
@@ -159,5 +162,15 @@ private fun Layar200() {
             "Column" -> DaftarPakaiColumn(contoh200)
             else -> DaftarPakaiLazyColumn(contoh200)
         }
+    }
+}
+
+@Composable
+private fun LayarRemember() {
+    Column {
+        Text("Dengan remember:", Modifier.padding(start = 16.dp, top = 16.dp))
+        FormLaporan()
+        Text("Tanpa remember:", Modifier.padding(start = 16.dp, top = 16.dp))
+        FormLaporanTanpaRemember()
     }
 }
