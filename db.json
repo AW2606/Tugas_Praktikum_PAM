@@ -1,0 +1,8 @@
+{
+  "laporan": [
+    {"id": 1, "judul": "Proyektor mati", "lokasi": "GKU 1 R201", "status": "Baru", "petugas": null, "catatan": null, "dibuatPada": "2026-12-01"},
+    {"id": 2, "judul": "AC mati", "lokasi": "GKU 2 R305", "status": "Diproses", "petugas": "Pak Joko", "catatan": null, "dibuatPada": "2026-12-02"},
+    {"id": 3, "judul": "Keran bocor", "lokasi": "Perpustakaan", "status": "Selesai", "petugas": null, "catatan": "Keran diganti", "dibuatPada": "2026-12-02"},
+    {"id": 7, "judul": "Lampu padam", "lokasi": "Labtek 1", "status": "Baru", "petugas": null, "catatan": null, "dibuatPada": "2026-12-03"}
+  ]
+}
